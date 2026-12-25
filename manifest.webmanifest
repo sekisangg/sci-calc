@@ -1,0 +1,48 @@
+{
+ "id": "./",
+ "name": "SciCalc",
+ "short_name": "SciCalc",
+ "description": "単位換算、無次元数、熱伝達率、y⁺、クーラン数を計算するアプリ",
+ "lang": "ja",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#ffd21f",
+ "theme_color": "#ffd21f",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "無次元数",
+   "url": "./#dimensionless"
+  },
+  {
+   "name": "熱伝達率",
+   "url": "./#heat-transfer"
+  },
+  {
+   "name": "y⁺",
+   "url": "./#y-plus"
+  },
+  {
+   "name": "クーラン数",
+   "url": "./#courant"
+  }
+ ]
+}
