@@ -3,62 +3,69 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SciCalc</title>
 <meta name="description" content="単位換算、無次元数、熱伝達率、y⁺、クーラン数を計算するアプリ">
+<meta name="robots" content="noindex,nofollow,noarchive">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="SciCalc"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#ffd21f" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#2b2607" media="(prefers-color-scheme:dark)">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap">
+<meta name="theme-color" content="#7c3aed" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#4c1d95" media="(prefers-color-scheme:dark)">
+<script>{
+// 文字の書体は、つながっているときか、保存済みのときだけ読み込む
+const u='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap',add=()=>{const l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.append(l)};
+if(navigator.onLine)add();else if(self.caches)caches.match(u,{ignoreVary:true}).then(h=>h&&add()).catch(()=>{})
+}</script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#14140f);--ink:light-dark(#14140f,#f4f2e6);--top:light-dark(#ffd21f,#2b2607);--sub:light-dark(#57564c,#b9b6a3);--line:light-dark(#d5d4cb,#424035);--field:light-dark(#fff,#14140f);--red:light-dark(#c4240c,#ff8a70);--key:light-dark(#14140f,#ffd21f);--keyink:light-dark(#fff,#14140f)}
+/* アプリシリーズ共通カラー。--red と --cold は「不安定・熱い」「冷たい」の意味を持つ色 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#13101c);--ink:light-dark(#1a1330,#f1edfa);--sub:light-dark(#645d78,#a59dba);--line:light-dark(#e4e0ee,#332c45);--panel:light-dark(#f6f4fb,#1d1929);--brand:light-dark(#7c3aed,#4c1d95);--spark:#ffd21f;--focus:light-dark(#7c3aed,#cdb8ff);--key:light-dark(#1a1330,#cdb8ff);--keyink:light-dark(#fff,#1a1330);--field:var(--bg);--red:light-dark(#c4240c,#ff8a70);--cold:light-dark(#1b4a9c,#9cc0ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans JP","Hiragino Sans",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
 section{padding:28px max(16px,calc(50vw - 540px))}
 h1{font-size:22px;line-height:1.2;margin:0 0 16px}h2{font-size:22px;line-height:1.25;margin:0 0 6px}p{margin:0 0 12px}
 label,.s{font-size:14px;color:var(--sub)}
-input,textarea,select{width:100%;min-height:48px;font:inherit;font-size:18px;color:var(--ink);background:var(--field);border:1.5px solid var(--ink);border-radius:4px;padding:8px 12px}
-button{min-height:44px;font:inherit;font-size:15px;color:var(--ink);background:none;border:1.5px solid var(--ink);border-radius:4px;padding:6px 14px;cursor:pointer}
+input,textarea,select{width:100%;min-height:48px;font:inherit;font-size:18px;color:var(--ink);background:var(--field);border:1.5px solid var(--ink);border-radius:8px;padding:8px 12px}
+button{min-height:44px;font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1.5px solid var(--ink);border-radius:8px;padding:6px 14px;cursor:pointer}
 button[aria-pressed=true],.main{background:var(--key);color:var(--keyink);border-color:var(--key)}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px}.scroll{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 12px}.scroll button{flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-#top{background:var(--top);padding-bottom:40px;position:relative}
+#top{background:var(--panel);padding-bottom:40px;position:relative}
 #top label{color:var(--ink)}
-#top::after{content:"";position:absolute;inset:auto 0 0;height:18px;background:repeating-linear-gradient(90deg,var(--ink) 0 1.5px,transparent 1.5px 50px) 0 0/100% 18px,repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 10px) 0 100%/100% 9px no-repeat}
+#top::after{content:"";position:absolute;inset:auto 0 0;height:18px;background:repeating-linear-gradient(90deg,var(--sub) 0 1.5px,transparent 1.5px 50px) 0 0/100% 18px,repeating-linear-gradient(90deg,var(--sub) 0 1px,transparent 1px 10px) 0 100%/100% 9px no-repeat}
 #f{display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);gap:10px 8px;align-items:start}
 #f>:first-child{grid-column:1/-1}#f input[hidden]{display:none}#f select+input{margin-top:8px}#f select{text-overflow:ellipsis}sub,sup{line-height:0;white-space:nowrap}#top h2{font-size:18px}[hidden]{display:none!important}
-#app{font-size:32px;font-weight:700;line-height:1.05;margin:0 0 10px}#upd{padding:8px max(16px,calc(50vw - 540px)) 32px;font-size:14px;color:var(--sub)}
-#tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:20px;border-bottom:2px solid var(--ink)}#tabs a{padding:10px clamp(7px,2.6vw,16px);min-height:44px;text-decoration:none;font-weight:500;border-radius:4px 4px 0 0}#tabs a[aria-current]{background:var(--key);color:var(--keyink)}
+#hd{background:var(--brand);color:#fff;padding:20px max(16px,calc(50vw - 540px)) 12px}#app{font-size:clamp(30px,5vw,40px);font-weight:700;line-height:1.05;margin:0 0 14px}#app::after{content:"";display:inline-block;width:.28em;height:.28em;margin-left:.18em;border-radius:50%;background:var(--spark)}#upd{padding:8px max(16px,calc(50vw - 540px)) 32px;font-size:14px;color:var(--sub)}
+#tabs{display:flex;flex-wrap:wrap;gap:4px}#tabs a{color:#fff;padding:9px clamp(7px,2.6vw,16px);min-height:44px;text-decoration:none;font-weight:500;border-radius:8px}#tabs a[aria-current]{background:var(--key);color:var(--keyink)}#tabs a:focus-visible{outline-color:#fff}
 #top #nname,#top #hname{font-size:22px;margin-top:4px}#nratio,#hratio{margin-bottom:14px}.nsel{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}.nsel select{font-size:16px}
 .nprop{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:14px}.nprop select,.nprop input{font-size:16px}.tp>div{display:grid;grid-template-columns:minmax(0,1fr) 82px;gap:6px}.tp select{padding:8px}
-#top .npd+.nfd{border-top:0;margin-top:-14px}.npl div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--ink)}#ylt{width:100%;border-collapse:collapse;font-size:15px}#ylt th,#ylt td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--ink)}#ylt th{font-weight:500}.npl p{margin:10px 0 0;font-size:14px}
+#top .npd+.nfd{border-top:0;margin-top:-14px}.npl div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}#ylt{width:100%;border-collapse:collapse;font-size:15px}#ylt th,#ylt td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}#ylt th{font-weight:500}.npl p{margin:10px 0 0;font-size:14px}
 .nrow>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1.05fr);gap:8px;align-items:center;margin-bottom:8px;line-height:1.3}.nrow label b{font-size:18px;margin-right:4px}.nrow input,.nrow select{font-size:16px;padding:8px}.nrow em{font-style:normal;font-weight:500}
 .nout{font-size:clamp(30px,7vw,52px);font-weight:700;line-height:1.15;margin:20px 0 8px;overflow-wrap:anywhere}.nout sup{font-size:.55em}.nout small{font-size:.6em;font-weight:500}
-.ninfo{margin:0 0 12px;padding:0;list-style:none;font-size:15px}.ninfo .w{color:light-dark(#9c1a05,#ff8a70);font-weight:500}
-.ngd{margin-bottom:14px;font-size:15px}.ngd div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;padding:7px 8px;border-top:1px solid var(--ink);line-height:1.4}.ngd .on{background:var(--key);color:var(--keyink);font-weight:500}.ngd p{margin:0 0 4px;font-weight:500}
+.ninfo{margin:0 0 12px;padding:0;list-style:none;font-size:15px}.ninfo .w{color:var(--red);font-weight:500}
+#hfig svg{display:block;width:100%;max-width:460px;margin:0 0 12px}#hfig text{fill:currentColor;font-size:14px}#hfig .hot{color:var(--red)}#hfig .cold{color:var(--cold)}
+.ngd{margin-bottom:14px;font-size:15px}.ngd div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;padding:7px 8px;border-top:1px solid var(--line);line-height:1.4}.ngd .on{background:var(--key);color:var(--keyink);font-weight:500}.ngd p{margin:0 0 4px;font-weight:500}
 .nfx{overflow-wrap:anywhere}.nfx div{padding:5px 0}.fr{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.35;margin:0 3px}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}.fr>span{padding:0 4px}
 #nall button{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 0}#nall b{font-size:18px}
 #cat,.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}#cat button,.chips button{min-height:38px;padding:4px 9px;font-size:14px;line-height:1.2;flex:auto}#swap{padding:0;margin-top:22px;height:48px;font-size:20px}
 @media(min-width:600px){#cat button,.chips button{flex:none}}
 #out{font-size:clamp(30px,7vw,52px);font-weight:700;line-height:1.15;margin:22px 0 8px;overflow-wrap:anywhere}#out sup{font-size:.55em}#out small{font-size:.6em;font-weight:500}
 #info{margin:0 0 14px;padding:0;list-style:none;font-size:15px;overflow-wrap:anywhere}#info .w{color:var(--red);font-weight:500}
-:root:not([data-theme=dark]) #info .w{color:light-dark(#9c1a05,#ff8a70)}
-#top details{border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);margin-bottom:14px}#fx{font-size:16px;overflow-wrap:anywhere;margin-bottom:10px}#fx div{padding:3px 0}#fx div:last-child{font-weight:700}#fx p{margin:0 0 6px;font-size:14px}
+:root:not([data-theme=dark]) #info .w{color:var(--red)}
+#top details{border-top:1.5px solid var(--line);border-bottom:1.5px solid var(--line);margin-bottom:14px}#fx{font-size:16px;overflow-wrap:anywhere;margin-bottom:10px}#fx div{padding:3px 0}#fx div:last-child{font-weight:700}#fx p{margin:0 0 6px;font-size:14px}
 #opt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;max-width:520px}#opt select{font-size:16px}
 </style>
+<header id="hd"><p id="app">SciCalc</p>
+<nav id="tabs" aria-label="機能"><a href="#convert">単位換算</a><a href="#dimensionless">無次元数</a><a href="#heat-transfer">熱伝達率</a><a href="#y-plus">y⁺</a><a href="#courant">クーラン数</a></nav></header>
 <section id="top">
-<p id="app">SciCalc</p>
-<nav id="tabs" aria-label="機能"><a href="#convert">単位換算</a><a href="#dimensionless">無次元数</a><a href="#heat-transfer">熱伝達率</a><a href="#y-plus">y⁺</a><a href="#courant">クーラン数</a></nav>
 <div class="vc"><h1>単位換算</h1>
 <h2 id="uh">単位を選ぶ</h2>
 <div id="cat" role="group" aria-labelledby="uh"></div>
 <div id="f">
 <div><label for="val">値（1.234(5)e-3、1/3、2.0±0.1 も可）</label><input id="val" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-<div><label for="fs">換算元</label><select id="fs"></select><input id="from" aria-label="換算元の単位を直接入力" hidden autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+<div><label for="fs">換算元</label><select id="fs"></select><input type="hidden" id="from"></div>
 <button id="swap" aria-label="換算元と換算先を入れ替える">⇄</button>
-<div><label for="ts2">換算先</label><select id="ts2"></select><input id="to" aria-label="換算先の単位を直接入力" hidden autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+<div><label for="ts2">換算先</label><select id="ts2"></select><input type="hidden" id="to"></div>
 </div>
 <div id="out" aria-live="polite"></div>
 <ul id="info"></ul>
@@ -83,8 +90,9 @@ button[aria-pressed=true],.main{background:var(--key);color:var(--keyink);border
 </div>
 <div class="vh" hidden><h1>熱伝達率の計算</h1>
 <div id="hcat" class="chips" role="group" aria-label="流れの形を選ぶ"></div>
-<h2 id="hname"></h2><p id="hratio"></p>
+<h2 id="hname"></h2><p id="hratio"></p><div id="hfig"></div>
 <div class="nprop"><div><label for="hfl">流体の物性値</label><select id="hfl"><option value="water">水（液体）</option><option value="air">空気</option><option value="">自分で入れる</option></select></div>
+<div id="hfow"><label for="hfo">使う公式</label><select id="hfo"></select></div>
 <div id="hoptw"><label for="hopt" id="hoptl"></label><select id="hopt"></select></div>
 <div class="tp"><label for="hT" id="hTl"></label><div><input id="hT" autocomplete="off" autocapitalize="off" spellcheck="false"><select id="hTu" aria-label="流体の温度の単位"><option>°C</option><option>K</option><option>°F</option></select></div></div>
 <div class="tp"><label for="hW">壁の温度</label><div><input id="hW" autocomplete="off" autocapitalize="off" spellcheck="false"><select id="hWu" aria-label="壁の温度の単位"><option>°C</option><option>K</option><option>°F</option></select></div></div>
@@ -134,8 +142,6 @@ button[aria-pressed=true],.main{background:var(--key);color:var(--keyink);border
 <style>
 #ex button{border-color:var(--line)}
 
-#same{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 28px}
-#same button{display:flex;justify-content:space-between;gap:12px;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;width:100%;text-align:right}#same b{white-space:nowrap}#same span{overflow-wrap:anywhere}
 </style>
 <section class="vn" hidden><h2 id="nh"></h2><div id="nex"></div>
 <details><summary>11個の無次元数を一覧で見る</summary><div id="nall"></div></details></section>
@@ -164,25 +170,22 @@ button[aria-pressed=true],.main{background:var(--key);color:var(--keyink);border
 <p><b>成長率</b>　隣り合う層の厚さの比です。ふつうは 1.1〜1.3 くらいにします。</p>
 <p><b>注意</b>　ここでの値は、平板やなめらかな円管の摩擦係数を使った見積もりです。実際の形では場所ごとに壁の摩擦が違うので、一度計算してから y⁺ の分布を確認し、メッシュを直してください。外側の流れでは、長さ L に先端から見たい場所までの距離を使います。</p></section>
 <section class="vh" hidden><h2 id="hh"></h2><div id="hex"></div></section>
-<section class="vc">
-<h2>例から試す</h2><div class="scroll" id="ex"></div>
-</section>
-<section class="vc" style="padding-top:8px"><h2>同じ次元の単位で見る</h2><p class="s">タップすると換算先になります。</p><div id="same"></div></section>
 <style>#bt{display:grid;grid-template-columns:1fr 1fr;gap:10px}#bt textarea{height:190px;font-size:16px}
 #hist div{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}#hist span{flex:1;overflow-wrap:anywhere}
 a{color:inherit;text-underline-offset:3px}#con>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;border-bottom:1px solid var(--line);padding:9px 0}#con .v{grid-column:1/-1;overflow-wrap:anywhere}#con a,#con em{font-size:14px;font-style:normal}#refs li{margin-bottom:10px;overflow-wrap:anywhere}#refs,#how{padding-left:22px}#how li{margin-bottom:12px}
 .yl{padding-left:22px;margin:0 0 12px}.yl li{margin-bottom:8px}
 details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;min-height:32px;font-weight:500}</style>
-<section class="vc" style="padding-top:8px"><h2>まとめて換算</h2><p class="s">1行に1つずつ値を貼り付けると、上で選んだ単位で換算します。</p>
+<section class="vc"><h2>まとめて換算</h2><p class="s">1行に1つずつ値を貼り付けると、上で選んだ単位で換算します。</p>
 <div id="bt"><div><label for="bi">入力</label><textarea id="bi" spellcheck="false"></textarea></div><div><label for="bo">結果</label><textarea id="bo" readonly></textarea></div></div>
 <button id="cpb" style="margin-top:8px">結果をコピー</button></section>
 <section class="vc" style="padding-top:8px"><h2>履歴</h2><div id="hist"></div></section>
+<section class="vc" style="padding-top:8px"><h2>例から試す</h2><div class="row" id="ex" style="margin-top:8px"></div></section>
 <section style="padding-top:8px" id="src">
 <details><summary>計算の仕方</summary>
 <p>どの換算も、いったん SI 単位（m、kg、s など）に直してから、換算先の単位に直します。</p>
 <ol id="how">
 <li><b>ふつうの単位</b><br>換算元の大きさを掛けて、換算先の大きさで割ります。<br>例：5 ft → cm　5 × 0.3048 = 1.524 m、1.524 ÷ 0.01 = 152.4 cm</li>
-<li><b>温度</b><br>°C と °F は 0 の位置が違うので、足し引きしてケルビンに直してから換算します。<br>例：25 °C → °F　25 + 273.15 = 298.15 K、298.15 ÷ (5/9) − 459.67 = 77 °F</li>
+<li><b>温度</b><br>°C と °F は 0 の位置が違うので、足し引きしてケルビンに直してから換算します。<br>例：25 °C → °F　25 + 273.15 = 298.15 K、298.15 ÷ (5/9) − 459.67 = 77 °F<br>温度の差を換算するときは、Δ°C と Δ°F を選びます。</li>
 <li><b>波長とエネルギーなど、種類が違う量</b><br>光や粒子では、波長、振動数、温度などをエネルギーに対応させられます。そこで、エネルギー（J）を間にはさんで換算します。<br>例：500 nm → eV　<i>E</i> = <i>hc</i>/<i>λ</i> ≈ 3.973 × 10<sup>−19</sup> J、これを 1 eV = 1.602 × 10<sup>−19</sup> J で割って約 2.480 eV</li>
 <li><b>有効数字</b><br>入力した桁数より細かい桁には意味がないので、「入力の桁に合わせる」を選ぶと答えも同じ桁数にそろえます。温度の目盛りは桁数ではなく、小数点以下の位置でそろえます。<br>例：5.0 ft = 1.524 m → 1.5 m</li>
 <li><b>不確かさ</b><br>値が何倍になるかに合わせて、誤差も同じ倍率で変わります。測定値の定数を使うときは、その誤差も二乗和の平方根で合わせます。<br>例：10.0 ± 0.1 in → 25.40 ± 0.25 cm</li>
@@ -190,11 +193,10 @@ details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;m
 <details><summary>定数と出典</summary><p class="s">括弧内は末尾の桁の標準不確かさです。括弧のない値は定義による厳密値か、厳密値から導いた値です。</p>
 <div id="con"></div></details>
 <details><summary>参考文献</summary><ul id="refs"></ul></details>
-<details><summary>単位を直接入力するときの書き方</summary><p>プルダウンの一番下の「直接入力」を選ぶと、一覧にない単位や複合単位を書けます。</p><p>積は空白か「*」、商は「/」、べきは「m^2」「m²」「s-1」。平方根は「Hz^0.5」。分母が複数なら「J/(mol K)」のように括弧を付けます。大文字と小文字は区別します（mPa と MPa は別物）。u は µ の代わりにも使えます（um = µm）。</p><p>単独の °C と °F は温度の目盛りとして換算します。温度差には Δ°C、Δ°F を使います。複合単位の中では温度差として扱います。</p></details>
 <details><summary>精度と限界</summary><p>有理数を分子と分母の整数で持つので、途中で丸めません。π は記号のまま約分し、残った場合だけ120桁の値を掛けます。丸めは表示時に一度だけ、最近接偶数丸めです。平方根が割り切れない場合は120桁相当で計算します。</p><p>測定値の定数は CODATA 2022 の推奨値です（「定数と出典」に一覧があります）。不確かさは定数どうしを独立とみなして合成するため、相関の強い定数を組み合わせると実際と異なります。dB や pH などの対数単位には対応していません。</p></details>
 <details><summary id="ts">自己検証</summary><div id="tr" class="s"></div></details>
 </section>
-<footer id="upd">最終更新：<time datetime="2026-12-25T18:47+09:00">2026年12月25日 18:47</time>（日本時間）</footer>
+<footer id="upd">最終更新：<time datetime="2026-12-25T22:19+09:00">2026年12月25日 22:19</time>（日本時間）</footer>
 <script id="eng">
 const U=(()=>{
 const abs=a=>a<0n?-a:a,gcd=(a,b)=>{a=abs(a);b=abs(b);while(b)[a,b]=[b,a%b];return a},T=n=>10n**BigInt(n);
@@ -420,25 +422,25 @@ const SR=new RegExp('(?<![A-Za-z_])('+Object.keys(SYM).join('|')+')(?![A-Za-z0-9
 const P=s=>E(s).replace(SR,k=>SYM[k][0]).replace(/\^(?:\(([+-]?\d+(?:\.\d+)?)\)|([+-]?\d+(?:\.\d+)?))/g,(_,a,b)=>`<sup>${(a||b).replace('-','−')}</sup>`).replace(/\*/g,'·');
 const O=s=>s.replace(SR,k=>SYM[k][1]).replace(/\^([+-]?\d+)(?![.\d])/g,(_,n)=>[...n].map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]||'⁻').join('')).replace(/\*/g,'·');
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const CAT=[['長さ','m km cm mm μm nm pm fm Å in ft yd mi mil nmi au ly pc a_0'],['質量','kg g mg μg t Da lb oz gr ct slug m_e m_p m_n'],['時間','s ms μs ns ps fs min h d wk yr Myr'],['温度','K °C °F °R Δ°C Δ°F'],['エネルギー','J kJ MJ eV keV MeV GeV E_h Ry cal kcal cal_IT kWh erg Btu tTNT'],['等価換算','eV nm cm^-1 THz GHz Hz rad/s K °C J meV keV E_h Ry kJ/mol kcal/mol μm Å u kg'],['モルエネルギー','kJ/mol kcal/mol J/mol'],['波数・振動','cm^-1 m^-1 Hz kHz MHz GHz THz rad/s rpm rev/s'],['圧力','Pa hPa kPa MPa GPa bar mbar atm Torr mmHg inHg psi ksi dyn/cm^2'],['力','N kN mN μN pN dyn kgf lbf'],['仕事率','W mW kW MW GW hp PS erg/s Btu/h L_sun'],['面積','m^2 cm^2 mm^2 km^2 ha acre in^2 ft^2 b mb darcy'],['体積','m^3 L mL μL cm^3 gal gal_UK floz in^3 ft^3'],['速度','m/s km/s km/h mph kn ft/s c_0'],['加速度','m/s^2 Gal g_n ft/s^2'],['密度','kg/m^3 g/cm^3 g/L lb/ft^3'],['濃度','mol/m^3 M mM μM nM'],['粘度','Pa*s mPa*s P cP'],['動粘度','m^2/s cm^2/s mm^2/s St cSt'],['熱','W/(m*K) W/(cm*K) J/(kg*K) cal/(g*K) J/(mol*K) W/(m^2*K)'],['電磁気','A mA μA C Ah mAh e statC V F μF pF Ω kΩ S H mH Wb Mx T mT G A/m Oe D C*m'],['放射線','Bq MBq Ci mCi Gy mGy rd Sv mSv μSv rem R'],['角度','rad mrad deg arcmin arcsec mas gon rev sr'],['光','cd mcd lm lx'],['その他','kat U Jy % ppm ppb ppt'],['定数','c_0 h_P ħ e k_B N_A R_gas F_c Φ_0 G_N eps_0 mu_0 m_e m_p m_n a_0 E_h g_n']];
-const EX=[['1','m_e c^2','MeV','電子の静止エネルギー'],['532','nm','eV','光子のエネルギー'],['25.0','°C','K','温度'],['1.234(5)','kcal/mol','cm^-1','不確かさつき'],['1','atm','psi','圧力'],['0.12','cal/(cm s K)','W/(m K)','熱伝導率'],['5','nV/Hz^0.5','V/Hz^0.5','雑音密度']];
-let st={co:{},yp:{},ht:{},nd:{n:'Re',f:0,t:'Re',v:{}},val:'1.234(5)',from:'kcal/mol',to:'cm^-1',dig:'10',not:'a',bi:'1.0\n2.5\n1.20e3',hist:[]},cat=0,res=null,cust={from:false,to:false};
+const CAT=[['長さ','m km cm mm μm nm pm fm Å in ft yd mi mil nmi au ly pc a_0'],['質量','kg g mg μg t Da lb oz gr ct slug m_e m_p m_n'],['時間','s ms μs ns ps fs min h d wk yr Myr'],['温度','K °C °F °R Δ°C Δ°F'],['エネルギー','J kJ MJ eV keV MeV GeV E_h Ry cal kcal cal_IT kWh erg Btu tTNT'],['等価換算','eV nm cm^-1 THz GHz Hz rad/s K °C J meV keV E_h Ry kJ/mol kcal/mol μm Å u kg m_e MeV'],['モルエネルギー','kJ/mol kcal/mol J/mol'],['波数・振動','cm^-1 m^-1 Hz kHz MHz GHz THz rad/s rpm rev/s'],['圧力','Pa hPa kPa MPa GPa bar mbar atm Torr mmHg inHg psi ksi dyn/cm^2'],['力','N kN mN μN pN dyn kgf lbf'],['仕事率','W mW kW MW GW hp PS erg/s Btu/h L_sun'],['面積','m^2 cm^2 mm^2 km^2 ha acre in^2 ft^2 b mb darcy'],['体積','m^3 L mL μL cm^3 gal gal_UK floz in^3 ft^3'],['速度','m/s km/s km/h mph kn ft/s c_0'],['加速度','m/s^2 Gal g_n ft/s^2'],['密度','kg/m^3 g/cm^3 g/L lb/ft^3'],['濃度','mol/m^3 M mM μM nM'],['粘度','Pa*s mPa*s P cP'],['動粘度','m^2/s cm^2/s mm^2/s St cSt'],['熱','W/(m*K) W/(cm*K) cal/(cm*s*K) J/(kg*K) cal/(g*K) J/(mol*K) W/(m^2*K)'],['電磁気','A mA μA C Ah mAh e statC V F μF pF Ω kΩ S H mH Wb Mx T mT G A/m Oe D C*m V/Hz^0.5 nV/Hz^0.5'],['放射線','Bq MBq Ci mCi Gy mGy rd Sv mSv μSv rem R'],['角度','rad mrad deg arcmin arcsec mas gon rev sr'],['光','cd mcd lm lx'],['その他','kat U Jy % ppm ppb ppt'],['定数','c_0 h_P ħ e k_B N_A R_gas F_c Φ_0 G_N eps_0 mu_0 m_e m_p m_n a_0 E_h g_n']];
+const EX=[['1','m_e','MeV','電子の静止エネルギー'],['532','nm','eV','光子のエネルギー'],['25.0','°C','K','温度'],['1.234(5)','kcal/mol','cm^-1','不確かさつき'],['1','atm','psi','圧力'],['0.12','cal/(cm*s*K)','W/(m*K)','熱伝導率'],['5','nV/Hz^0.5','V/Hz^0.5','雑音密度']];
+let st={co:{},yp:{},ht:{},nd:{n:'Re',f:0,t:'Re',v:{}},val:'1.234(5)',from:'kcal/mol',to:'cm^-1',dig:'10',not:'a',bi:'1.0\n2.5\n1.20e3',hist:[]},cat=0,res=null;
 const REF={codata:['CODATA 2022','https://physics.nist.gov/cuu/Constants/Table/allascii.txt','NIST, Fundamental Physical Constants, Complete Listing, 2022 CODATA adjustment.'],
 paper:['CODATA 2022（論文）','https://doi.org/10.1103/RevModPhys.97.025002','P. J. Mohr, D. B. Newell, B. N. Taylor, E. Tiesinga, “CODATA recommended values of the fundamental physical constants: 2022”, Rev. Mod. Phys. 97, 025002 (2025).'],
 au:['IAU 2012 決議 B2','https://arxiv.org/pdf/1510.07674','天文単位の定義。リンク先は IAU 2015 決議 B3 の文書で、脚注4に決議 B2 の定義値が載っています。'],
 sun:['IAU 2015 決議 B3','https://www.iau.org/common/Uploaded%20files/IAUGA2015-Resolution-B3-recommended-nominal-conversion.pdf','太陽光度の名目値。実測値ではなく、換算用に決められた値です。'],
 sp:['NIST SP 811 付録B','https://www.nist.gov/pml/special-publication-811/nist-guide-si-footnotes','NIST Guide to the SI, Appendix B の脚注。ポンドと熱化学カロリーの厳密な換算係数。'],
-wat:['Waterloo大 ECE 309 講義資料（対流）','https://www.mhtlab.uwaterloo.ca/courses/ece309_mechatronics/lectures/pdffiles/ch6.pdf','円管と平板の遷移レイノルズ数、層流円管のヌセルト数、Pe・Gr・Ra・St の定義。'],
+wat:['Waterloo大 ECE 309 講義資料（対流）','https://www.mhtlab.uwaterloo.ca/courses/ece309_mechatronics/lectures/pdffiles/ch6.pdf','円管と平板の遷移レイノルズ数、層流円管と乱流平板のヌセルト数、Pe・Gr・Ra・St の定義。'],
 wat2:['Waterloo大 ECE 309 講義資料（6章）','https://www.mhtlab.uwaterloo.ca/courses/ece309_mechatronics/lectures/pdffiles/chapter6.pdf','流体ごとのプラントル数の目安。'],
 metu:['METU ME 212 講義資料（非定常熱伝導）','https://blog.metu.edu.tr/farinc/files/2025/02/Heat-Conduction_Transient_2-Oct-2023.pdf','ビオ数とフーリエ数の定義、Fo > 0.2 の一項近似。'],
 famu:['FAMU-FSU EML 3016 講義資料','https://web1.eng.famu.fsu.edu/~alvi/EML3016/Lecture-notes-new/spatial%20effects/spatial%20effects.pdf','集中熱容量法が使える目安 Bi < 0.1。'],
 mcg:['McGraw-Hill 流体力学 10章資料','https://highered.mheducation.com/sites/dl/free/0072402172/62805/ChXa.pdf','フルード数とマッハ数による流れの分類。'],
 ra:['水平流体層の臨界レイリー数','https://ir.lib.nycu.edu.tw/bitstream/11536/28955/1/000173463900004.pdf','下から加熱した水平な層で対流が始まる Ra ≈ 1708。'],
 b84:['BYU ME 340 表8.4（層流の管内流）','https://www.et.byu.edu/~vps/ME340/TABLES/8.4.pdf','層流の円管のヌセルト数 3.66、4.36 と、入口からの長さを考えた Hausen の式。'],
-b85:['BYU ME 340 表8.5（乱流の管内流）','https://www.et.byu.edu/~vps/ME340/TABLES/8.5.pdf','Gnielinski の式と Dittus-Boelter の式の使える範囲。'],
-b74:['BYU ME 340 表7.4（円柱と球）','https://www.et.byu.edu/~vps/ME340/TABLES/7.4.pdf','円柱の Churchill-Bernstein の式、球の Whitaker の式。'],
-psu:['Penn State ME 405 4章の表','https://www.me.psu.edu/cimbala/me405/Links/Chapter_04_Tables.pdf','平板の層流と乱流の平均ヌセルト数、球の式と使える範囲。'],
-b92:['BYU ME 340 表9.2（自然対流）','https://www.et.byu.edu/~vps/ME340/TABLES/9.2.pdf','垂直な板と水平な円柱の Churchill-Chu の式、水平な板の式。'],
+b85:['BYU ME 340 表8.5（乱流の管内流）','https://www.et.byu.edu/~vps/ME340/TABLES/8.5.pdf','Gnielinski、Dittus-Boelter、Sieder-Tate の式の使える範囲。'],
+b74:['BYU ME 340 表7.4（円柱と球）','https://www.et.byu.edu/~vps/ME340/TABLES/7.4.pdf','円柱の Churchill-Bernstein の式、球の Whitaker と Ranz-Marshall の式。'],
+psu:['Penn State ME 405 4章の表','https://www.me.psu.edu/cimbala/me405/Links/Chapter_04_Tables.pdf','平板の層流と乱流の平均ヌセルト数、円柱の Hilpert の係数、球の式と使える範囲。'],
+b92:['BYU ME 340 表9.2（自然対流）','https://www.et.byu.edu/~vps/ME340/TABLES/9.2.pdf','垂直な板と水平な円柱の Churchill-Chu の式、垂直な板の簡易式、Morgan の係数、水平な板の式。'],
 dsp:['DSPE 自然対流の解説','https://www.dspe.nl/knowledge/thermomechanics/chapter-2-in-depth/conduction-in-gasses/regime-5-natural-convection/','垂直な板と水平な板の式と使える範囲。'],
 eng:['Heat Transfer（工学公式集）3章','https://www.taylorfrancis.com/books/9780080523088/chapters/10.4324/9780080523088-6','水平な板の式と使える範囲（Çengel 1997 の表をもとにしたもの）。'],
 cfo:['CFD Online（y⁺ の見積もり）','https://mail.cfd-online.com/Wiki/Y_plus_wall_distance_estimation','Schlichting の摩擦係数の式（Re < 10⁹）と、壁からの距離を求める手順。'],
@@ -549,61 +551,88 @@ const NUF={
  pt:x=>[(.037*x.Re**.8-871)*x.Pr**(1/3),'平板・先端が層流で途中から乱流',`(0.037 ${sp(Re_,'0.8')} − 871) ${sp(Pr_,'1/3')}`,'psu',[...rng(x.Re<=1e8,'5×10^5 < Re < 10^8'),...rng(x.Pr>=.6&&x.Pr<=60,'0.6 < Pr < 60')]],
  cb:x=>[.3+.62*x.Re**.5*x.Pr**(1/3)/(1+(.4/x.Pr)**(2/3))**.25*(1+(x.Re/282000)**.625)**.8,'Churchill-Bernstein の式','0.3 + '+FR(`0.62 ${sp(Re_,'1/2')} ${sp(Pr_,'1/3')}`,`[1 + (0.4/${Pr_})<sup>2/3</sup>]<sup>1/4</sup>`)+` [1 + (${Re_}/282000)<sup>5/8</sup>]<sup>4/5</sup>`,'b74',[...rng(x.Re*x.Pr>=.2,'Re·Pr > 0.2'),...rng(x.Re<=1e7,'Re < 10^7')]],
  wh:x=>[2+(.4*x.Re**.5+.06*x.Re**(2/3))*x.Pr**.4*x.mr**.25,'Whitaker の式',`2 + (0.4 ${sp(Re_,'1/2')} + 0.06 ${sp(Re_,'2/3')}) ${sp(Pr_,'0.4')} (${i_('μ')}/${i_('μ','s')})<sup>1/4</sup>`,'psu',[...rng(x.Re>=3.5&&x.Re<=7.6e4,'3.5 < Re < 7.6×10^4'),...rng(x.Pr>=.71&&x.Pr<=380,'0.71 < Pr < 380'),...rng(x.mr>=1&&x.mr<=3.2,'1.0 < μ/μₛ < 3.2')]],
+ st:x=>[.027*x.Re**.8*x.Pr**(1/3)*x.mr**.14,'Sieder-Tate の式',`0.027 ${sp(Re_,'0.8')} ${sp(Pr_,'1/3')} (${i_('μ')}/${i_('μ','s')})<sup>0.14</sup>`,'b85',[...rng(x.Re>=1e4,'Re > 10^4'),...rng(x.Pr>=.7&&x.Pr<=16700,'0.7 < Pr < 16700')]],
+ pa:x=>[.037*x.Re**.8*x.Pr**(1/3),'平板・先端から乱流',`0.037 ${sp(Re_,'0.8')} ${sp(Pr_,'1/3')}`,'wat',[...rng(x.Re>=5e5,'Re > 5×10^5'),...rng(x.Pr>=.6&&x.Pr<=100,'0.6 < Pr < 100')]],
+ hi:x=>{const[c,m]=x.Re<4?[.989,.33]:x.Re<40?[.911,.385]:x.Re<4e3?[.683,.466]:x.Re<4e4?[.193,.618]:[.027,.805];return[c*x.Re**m*x.Pr**(1/3),'Hilpert の式',`${c} ${sp(Re_,m)} ${sp(Pr_,'1/3')}`,'psu',[...rng(x.Re>=.4&&x.Re<=4e5,'0.4 < Re < 4×10^5'),...rng(x.Pr>=.7,'Pr > 0.7')]]},
+ rm:x=>[2+.6*x.Re**.5*x.Pr**(1/3),'Ranz-Marshall の式',`2 + 0.6 ${sp(Re_,'1/2')} ${sp(Pr_,'1/3')}`,'b74',[]],
+ vl:x=>[.68+.67*x.Ra**.25/(1+(.492/x.Pr)**(9/16))**(4/9),'Churchill-Chu の式（垂直な板・層流用）','0.68 + '+FR(`0.670 ${sp(Ra_,'1/4')}`,`[1 + (0.492/${Pr_})<sup>9/16</sup>]<sup>4/9</sup>`),'b92',rng(x.Ra<=1e9,'Ra < 10^9')],
+ vm:x=>{const t=x.Ra>=1e9;return[t?.1*x.Ra**(1/3):.59*x.Ra**.25,`垂直な板の簡易式（${t?'乱流':'層流'}）`,t?`0.10 ${sp(Ra_,'1/3')}`:`0.59 ${sp(Ra_,'1/4')}`,'b92',rng(x.Ra>=1e4&&x.Ra<=1e13,'10^4 < Ra < 10^13')]},
+ mg:x=>{const[c,n]=x.Ra<.01?[.675,.058]:x.Ra<100?[1.02,.148]:x.Ra<1e4?[.85,.188]:x.Ra<1e7?[.48,.25]:[.125,.333];return[c*x.Ra**n,'Morgan の式',`${c} ${sp(Ra_,n)}`,'b92',rng(x.Ra>=1e-10&&x.Ra<=1e12,'10^-10 < Ra < 10^12')]},
  vc:x=>[(.825+.387*x.Ra**(1/6)/(1+(.492/x.Pr)**(9/16))**(8/27))**2,'Churchill-Chu の式（垂直な板）',`{ 0.825 + `+FR(`0.387 ${sp(Ra_,'1/6')}`,`[1 + (0.492/${Pr_})<sup>9/16</sup>]<sup>8/27</sup>`)+' }<sup>2</sup>','b92',rng(x.Ra>=.1&&x.Ra<=1e12,'0.1 < Ra < 10^12')],
  hc:x=>[(.6+.387*x.Ra**(1/6)/(1+(.559/x.Pr)**(9/16))**(8/27))**2,'Churchill-Chu の式（水平な円柱）',`{ 0.60 + `+FR(`0.387 ${sp(Ra_,'1/6')}`,`[1 + (0.559/${Pr_})<sup>9/16</sup>]<sup>8/27</sup>`)+' }<sup>2</sup>','b92',rng(x.Ra<=1e12,'Ra < 10^12')],
  h1:x=>[.54*x.Ra**.25,'水平な板・浮力で流れが離れていく面（層流）',`0.54 ${sp(Ra_,'1/4')}`,'dsp',rng(x.Ra>=1e4,'10^4 < Ra < 10^7')],
  h2:x=>[.15*x.Ra**(1/3),'水平な板・浮力で流れが離れていく面（乱流）',`0.15 ${sp(Ra_,'1/3')}`,'eng',rng(x.Ra<=1e11,'10^7 < Ra < 10^11')],
  h3:x=>[.27*x.Ra**.25,'水平な板・板が流れをふさぐ面',`0.27 ${sp(Ra_,'1/4')}`,'eng',rng(x.Ra>=1e5&&x.Ra<=1e11,'10^5 < Ra < 10^11')]};
 // 形：[名前, 説明, 代表長さの記号, 入力, 自然対流か, 物性値の温度(b:流体 f:膜), 流体温度の名前, 解説, 選択肢]
+// 使う公式の選択肢。先頭が標準。[NUF の名前, 表示名, 使われる条件]
+const HF={pipe:[['gn','Gnielinski'],['db','Dittus-Boelter'],['st','Sieder-Tate（粘度補正つき）']],plate:[['pt','途中から乱流'],['pa','先端から乱流']],cyl:[['cb','Churchill-Bernstein'],['hi','Hilpert']],sph:[['wh','Whitaker'],['rm','Ranz-Marshall']],vp:[['vc','Churchill-Chu（全範囲）'],['vl','Churchill-Chu（層流用）'],['vm','簡易式（C Raⁿ）']],hc:[['hc','Churchill-Chu'],['mg','Morgan']]};
+const HS={pipe:'乱流（Re が 2300 以上）',plate:'乱流（Re が 5×10⁵ 以上）'};
+const HN={pipe:'Gnielinski は使える範囲が広いので、まず選ぶ式です。Dittus-Boelter は形が簡単で、Re が 10⁴ を超える流れ向けです。Sieder-Tate は、壁と流体の温度差が大きく、粘度がかなり変わるときに向いています。',plate:'先端がなめらかで、流れが整っているなら「途中から乱流」です。先端に段差や突起があったり、当たる流れがもともと乱れていたりするなら「先端から乱流」が近くなります。',cyl:'Churchill-Bernstein は広い範囲を1つの式で表せます。Hilpert は Re の範囲ごとに係数を切り替える、昔からある式です。',sph:'Whitaker は使える範囲がはっきりしていて、粘度の補正も入っています。Ranz-Marshall は液滴や粒子でよく使う簡単な式です。',vp:'「全範囲」は層流にも乱流にも使えます。「層流用」は Ra が 10⁹ より小さいときに、より合いやすい式です。「簡易式」は手計算での確認に向いています。',hc:'Churchill-Chu は広い範囲を1つの式で表せます。Morgan は Ra の範囲ごとに係数を切り替える式です。'};
+const hmus=d=>{const f=HF[d.g]?.[d.f[d.g]|0]?.[0];return f=='st'||f=='wh'?['mus']:[]};
 const HG={
-pipe:['円管の中','強制対流：管の中を流れる流体と、管の内壁','D',['D','Lh','v'],0,'b','流体の平均温度','管の中を流れる水や空気を、壁から温めたり冷ましたりするときに使います。Re が 2300 より小さいと層流の式、大きいと乱流の式に自動で切り替わります。物性値は流体の平均温度（入口と出口の平均）で計算します。管はなめらかとみなしています。',['壁の条件（層流のとき使う）',['壁の温度が一定','壁の熱流束が一定']]],
+pipe:['円管の中','強制対流：管の中を流れる流体と、管の内壁','D',['D','Lh','v'],0,'b','流体の平均温度','管の中を流れる水や空気を、壁から温めたり冷ましたりするときに使います。Re が 2300 より小さいと層流の式、大きいと乱流の式に自動で切り替わります。物性値は流体の平均温度（入口と出口の平均）で計算します。管はなめらかとみなしています。',['壁の条件（層流用）',['壁の温度が一定','壁の熱流束が一定']]],
 plate:['平板に沿う流れ','強制対流：板の表面に沿って流れる流体','Lh',['Lh','v'],0,'f','板から離れた流体の温度','板の先端から長さ L までの平均の熱伝達率です。Re が 5×10⁵ を超えると、先端は層流、途中から乱流として計算します。物性値は、流体と壁の平均の温度（膜温度）で計算します。'],
 cyl:['円柱に直角に当たる流れ','強制対流：円柱を横切る流れ','D',['D','v'],0,'f','円柱から離れた流体の温度','配管や電線に風が当たるときなどに使います。1本だけの長い円柱の、全周の平均の値です。物性値は膜温度で計算します。管がたくさん並んだ管群には使えません。'],
-sph:['球のまわりの流れ','強制対流：球に当たる流れ','D',['D','v'],0,'b','球から離れた流体の温度','粒子や球形タンクに流れが当たるときに使います。物性値は流体の温度で計算し、壁の温度での粘度 μₛ だけを別に使って補正します。'],
+sph:['球のまわりの流れ','強制対流：球に当たる流れ','D',['D','v'],0,'b','球から離れた流体の温度','粒子や球形タンクに流れが当たるときに使います。物性値は流体の温度で計算し、Whitaker の式では、壁の温度での粘度 μₛ も使って補正します。'],
 vp:['垂直な板','自然対流：流れのない所に立てた板','Lh',['Lh'],1,'f','板から離れた流体の温度','壁や放熱板のように、立てた板のまわりに浮力だけで流れができるときに使います。L は板の高さです。物性値は膜温度で計算します。ファンや風があるときは強制対流の式を使ってください。'],
 hc:['水平な円柱','自然対流：流れのない所に横たえた円柱','D',['D'],1,'f','円柱から離れた流体の温度','横に走る配管からの放熱などに使います。長い円柱の全周の平均の値です。物性値は膜温度で計算します。'],
 hp:['水平な板','自然対流：流れのない所に寝かせた板','Lc',['Lc'],1,'f','板から離れた流体の温度','板の片面だけの値です。温かい上面や冷たい下面では流れが離れていくので伝わりやすく、温かい下面や冷たい上面では板が流れをふさぐので伝わりにくくなります。L には 面積 ÷ 周の長さ を使います（1辺 a の正方形なら a/4）。',['計算する面',['上の面','下の面']]]};
-const HD={g:'pipe',fl:'water',T:'20',Tu:'°C',W:'40',Wu:'°C',p:'1',pu:'atm',o:{},u:'W/(m^2*K)',v:{}},HP=['rho','mu','cp','k'];
+const HD={g:'pipe',fl:'water',T:'20',Tu:'°C',W:'40',Wu:'°C',p:'1',pu:'atm',o:{},u:'W/(m^2*K)',v:{},f:{}},HP=['rho','mu','cp','k'];
 const hv=k=>st.ht.v[k]||=[QT[k][4],QT[k][5]||QT[k][2]];
 const hfix=()=>{const e=st.ht=st.ht&&typeof st.ht=='object'?st.ht:{};for(const k in HD)if(typeof e[k]!=typeof HD[k]||e[k]==null)e[k]=typeof HD[k]=='object'?{}:HD[k];if(!Object.prototype.hasOwnProperty.call(HG,e.g))e.g='pipe';if(e.fl&&!['water','air'].includes(e.fl))e.fl='water';for(const k of['Tu','Wu'])if(!['°C','K','°F'].includes(e[k]))e[k]='°C';if(!['atm','kPa','MPa','bar','Pa','psi'].includes(e.pu))e.pu='atm';if(!QT.hh[3].split(' ').includes(e.u))e.u=HD.u;for(const k in e.v)if(!Object.prototype.hasOwnProperty.call(QT,k)||!Array.isArray(e.v[k])||!QT[k][3].split(' ').includes(e.v[k][1]))delete e.v[k]};
 let hres=null,hP=null;
 const g4=(x,n=4)=>html(U.fmt(U.value(x.toPrecision(15)).x,n,{}));
 // 熱伝達率の計算本体。入力は全部 SI の数値
-const hsolve=(g,q,P,o)=>{const G=HG[g],L=q[G[2]],dT=q.W-q.T,x={Pr:P.mu*P.cp/P.k,D:q.D,L:q.Lh,heat:dT>=0},W=[];let N,alt=[];
+const hsolve=(g,q,P,o,fi=0)=>{const G=HG[g],L=q[G[2]],dT=q.W-q.T,x={Pr:P.mu*P.cp/P.k,D:q.D,L:q.Lh,heat:dT>=0,mr:P.mus>0?P.mu/P.mus:NaN},W=[];let N,alt=[],sel=true;
+ const pick=()=>{const L=HF[g],i=L[fi]?fi:0;alt=L.filter((f,j)=>j!=i).map(f=>NUF[f[0]](x)).filter(a=>!a[4].length&&a[0]>0);return NUF[L[i][0]](x)};
  if(G[4]){if(!dT)throw Error('流体と壁の温度が同じなので、自然対流が起きません');if(!(P.be>0))throw Error('水は約 4 °C より低いと体膨張係数が負になり（温めると縮む）、この式では計算できません');x.Gr=9.80665*P.be*Math.abs(dT)*L**3*(P.rho/P.mu)**2;x.Ra=x.Gr*x.Pr;
-  N=g=='vp'?NUF.vc(x):g=='hc'?NUF.hc(x):(dT>0)==(o==0)?(x.Ra<1e7?NUF.h1(x):NUF.h2(x)):NUF.h3(x)}
+  N=g!='hp'?pick():(dT>0)==(o==0)?(x.Ra<1e7?NUF.h1(x):NUF.h2(x)):NUF.h3(x)}
  else{x.Re=P.rho*q.v*L/P.mu;
-  if(g=='pipe'){if(x.Re<2300){N=o==1?NUF.lq(x):NUF.lt(x);if(o==1&&q.Lh<.05*x.Re*x.Pr*q.D)W.push('管が短く、流れの温度分布が発達しきっていません。実際の熱伝達率は、この値より大きくなります。')}else{N=NUF.gn(x);if(x.Re<4000)W.push('層流から乱流への遷移域です。流れが安定しないので、値は目安と考えてください。');const d=NUF.db(x);if(!d[4].length)alt.push(d);if(q.Lh<60*q.D)W.push('管の長さが直径の60倍より短く、入口の影響が残ります。実際の熱伝達率は、この値より大きめになります。')}}
-  else if(g=='plate')N=x.Re<5e5?NUF.pl(x):NUF.pt(x);else if(g=='cyl')N=NUF.cb(x);else{x.mr=P.mu/P.mus;N=NUF.wh(x)}
+  if(g=='pipe'){if(x.Re<2300){sel=false;N=o==1?NUF.lq(x):NUF.lt(x);if(o==1&&q.Lh<.05*x.Re*x.Pr*q.D)W.push('管が短く、流れの温度分布が発達しきっていません。実際の熱伝達率は、この値より大きくなります。')}else{N=pick();if(x.Re<4000)W.push('層流から乱流への遷移域です。流れが安定しないので、値は目安と考えてください。');if(q.Lh<60*q.D)W.push('管の長さが直径の60倍より短く、入口の影響が残ります。実際の熱伝達率は、この値より大きめになります。')}}
+  else if(g=='plate'&&x.Re<5e5){sel=false;N=NUF.pl(x)}else N=pick()
   if(P.a&&q.v/P.a>.3)W.push(`流速が音速の ${(q.v/P.a).toFixed(2)} 倍です。圧縮や摩擦熱の影響が出るので、この式は合わなくなります。`);
   if(g!='pipe'&&P.be>0&&dT){const R=9.80665*P.be*Math.abs(dT)*L/q.v**2;if(R>.1)W.push(`Gr/Re² = ${R.toPrecision(2)} です。自然対流の影響も混ざる可能性があります。`)}}
  if(N[4].length)W.unshift(`式の使える範囲（${N[4].join('、')}）から外れています。値は参考程度にしてください。`);
- return{x,N,alt,W,L,h:N[0]*P.k/L,q:N[0]*P.k/L*dT}};
-const hcalc=()=>{const d=st.ht,G=HG[d.g],I=[];hres=null;hP=null;delete $('hout').dataset.h;
+ return{x,N,alt,W,L,sel,h:N[0]*P.k/L,q:N[0]*P.k/L*dT}};
+// 形ごとの模式図。壁が熱いか冷たいか、計算する面、層流か乱流かで、流れの向きと色が変わる
+const hfig=(g,hot,face,turb)=>{const c=hot?'hot':'cold',t=(x,y,s,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}">${s}</text>`,v=(b,e='')=>`<tspan font-style="italic">${b}</tspan>${e?`<tspan dy="4" font-size="11">${e}</tspan><tspan dy="-4"> </tspan>`:''}`;
+ // 矢印：(x1,y1)→(x2,y2)
+ const ar=(x1,y1,x2,y2,w=2)=>{const l=Math.hypot(x2-x1,y2-y1),a=(x2-x1)/l,b=(y2-y1)/l,h=7,X=x2-a*h,Y=y2-b*h;return`<path d="M${x1} ${y1}L${X.toFixed(1)} ${Y.toFixed(1)}" stroke="currentColor" stroke-width="${w}" fill="none"/><path d="M${x2} ${y2}L${(X-b*4).toFixed(1)} ${(Y+a*4).toFixed(1)}L${(X+b*4).toFixed(1)} ${(Y-a*4).toFixed(1)}z" fill="currentColor"/>`};
+ const cv=(d,x1,y1,x2,y2)=>`<path d="${d}" stroke="currentColor" stroke-width="1.8" fill="none"/>`+ar(x1,y1,x2,y2,1.8),dim=(x1,y1,x2,y2)=>ar((x1+x2)/2,(y1+y2)/2,x2,y2,1.2)+ar((x1+x2)/2,(y1+y2)/2,x1,y1,1.2),wall=(x,y,w,h)=>`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" fill="currentColor"/>`,H=(x,y,x2,y2)=>`<g class="${c}">${hot?ar(x,y,x2,y2,3):ar(x2,y2,x,y,3)}</g>`,Tw='壁 '+v('T','w'),Tf='流体 '+v('T','∞');let b='',n='';
+ if(g=='pipe'){b=wall(30,40,250,8)+wall(30,122,250,8)+[-3,-2,-1,0,1,2,3].map(i=>{const u=turb?Math.pow(1-Math.abs(i)/3.6,1/7):1-(i/3.6)**2;return ar(62,85+i*10,62+62*u,85+i*10,1.6)}).join('')+`<path d="M62 48V122" stroke="currentColor" stroke-width="1.2"/>`+t(150,90,'流速 '+v('v'),'start')+H(222,48,222,72)+H(222,122,222,98)+t(232,90,'熱','start')+dim(300,48,300,122)+t(308,90,v('D'),'start')+dim(30,146,280,146)+t(155,164,v('L'))+t(155,32,Tw);n=turb?'管の中の流れ。乱流なので中央の速さがほぼ一様':'管の中の流れ。層流なので中央が速い'}
+ else if(g=='plate'){b=wall(70,122,240,8)+[52,76,100].map(y=>ar(14,y,58,y)).join('')+t(36,40,v('v')+'、'+v('T','∞'))+`<path d="M70 122C100 104 130 100 ${turb?'160 97 C185 92 200 70 310 52':'200 92 S290 84 310 82'}" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 4" fill="none"/>`+t(turb?196:216,turb?56:76,turb?'乱流境界層':'層流境界層')+(turb?[[215,100],[250,90],[285,98]].map(([x,y])=>`<path d="M${x-9} ${y}a9 9 0 1 1 9 9a5 5 0 1 1 -3 -8" stroke="currentColor" stroke-width="1.4" fill="none"/>`).join(''):'')+H(130,122,130,96)+t(140,114,'熱','start')+dim(70,146,310,146)+t(190,164,v('L'))+t(40,131,Tw);n='板の先端から境界層が育つ流れ'}
+ else if(g=='cyl'||g=='sph'){const k=g=='sph';b=[45,85,125].map(y=>ar(14,y,62,y)).join('')+t(38,30,v('v')+'、'+v('T','∞'))+cv('M80 62C110 58 112 30 165 30C205 30 215 40 236 44',236,44,262,48)+cv('M80 108C110 112 112 140 165 140C205 140 215 130 236 126',236,126,262,122)+`<circle class="${c}" cx="165" cy="85" r="38" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="6"/>`+(k?`<path class="${c}" d="M139 74A28 28 0 0 1 156 58.5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".7"/>`:'')+`<path d="M212 72a10 10 0 1 1 10 10a6 6 0 1 1 -4 -9M212 98a10 10 0 1 0 10 -10" stroke="currentColor" stroke-width="1.5" fill="none"/>`+dim(130,85,200,85)+t(165,78,v('D'))+H(252,85,284,85)+t(290,90,'熱','start')+t(165,162,k?'球の表面 '+v('T','w'):'円柱の表面 '+v('T','w')+'（断面）');n=k?'球に当たって後ろに渦ができる流れ':'円柱に直角に当たって後ろに渦ができる流れ'}
+ else if(g=='vp'){const f=y=>hot?y:170-y;b=wall(120,18,9,134)+`<path d="M129 ${f(150)}C146 ${f(110)} 158 ${f(70)} 164 ${f(20)}" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 4" fill="none"/>`+ar(137,f(126),137,f(97))+ar(140,f(72),140,f(28))+ar(152,f(62),153,f(28))+ar(222,f(118),160,f(108))+t(230,f(118)+5,Tf,'start')+t(172,f(50)+5,hot?'温まって上へ':'冷えて下へ','start')+H(129,85,196,85)+t(202,90,'熱','start')+dim(100,18,100,152)+t(90,90,v('L')+'（高さ）','end')+t(124,166,Tw);n=hot?'板で温まった流体が上がる流れ':'板で冷えた流体が下がる流れ'}
+ else if(g=='hc'){const f=y=>hot?y:170-y;b=`<circle class="${c}" cx="165" cy="${f(108)}" r="32" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="6"/>`+cv(`M118 ${f(146)}C116 ${f(100)} 128 ${f(66)} 150 ${f(56)}`,150,f(56),156,f(18))+cv(`M212 ${f(146)}C214 ${f(100)} 202 ${f(66)} 180 ${f(56)}`,180,f(56),174,f(18))+dim(136,f(108),194,f(108))+t(165,f(108)-7,v('D'))+t(222,f(40)+5,hot?'温まって上へ':'冷えて下へ','start')+H(197,f(108),244,f(108))+t(250,f(108)+5,'熱','start')+t(20,f(108)+5,'表面 '+v('T','w'),'start')+t(20,f(40)+5,Tf,'start');n=hot?'円柱で温まった流体が上がる流れ':'円柱で冷えた流体が下がる流れ'}
+ else{const up=face==0,free=hot==up,f=y=>up?y:170-y;b=wall(85,f(112)-5,170,10)+(free?ar(20,f(92),92,f(96))+ar(320,f(92),248,f(96))+cv(`M100 ${f(94)}C140 ${f(92)} 156 ${f(80)} 160 ${f(58)}`,160,f(58),161,f(20))+cv(`M240 ${f(94)}C200 ${f(92)} 184 ${f(80)} 180 ${f(58)}`,180,f(58),179,f(20))+t(196,f(36)+5,hot?'温まって上へ':'冷えて下へ','start'):cv(`M162 ${f(92)}H92C74 ${f(92)} 66 ${f(100)} 64 ${f(112)}`,64,f(112),62,f(142))+cv(`M178 ${f(92)}H248C266 ${f(92)} 274 ${f(100)} 276 ${f(112)}`,276,f(112),278,f(142))+t(170,f(36)+5,hot?'上がりたいが、板にふさがれる':'下がりたいが、板にふさがれる'))+H(118,f(105),118,f(free?62:58))+t(108,f(70)+5,'熱','end')+t(170,f(138)+5,(up?'上の面':'下の面')+'を計算　'+Tw);n=`板の${up?'上':'下'}の面。${free?'流体が板から離れていく流れ':'板が流れをふさぐ流れ'}`}
+ return`<svg viewBox="0 0 340 172" role="img" aria-label="模式図：${n}">${b}</svg>`};
+const hcalc=()=>{const d=st.ht,G=HG[d.g],I=[];let turb=true,hot=true;try{hot=si(d.W,d.Wu,'K','')>=si(d.T,d.Tu,'K','')}catch{}hres=null;hP=null;delete $('hout').dataset.h;
  try{const q={T:si(d.T,d.Tu,'K','流体の温度'),W:si(d.W,d.Wu,'K','壁の温度')};for(const k of G[3]){q[k]=si(hv(k)[0],hv(k)[1],QT[k][2],QT[k][0]);if(!(q[k]>0))throw Error(`${QT[k][0]}：0 より大きい値を入れてください`)}
   const film=(q.T+q.W)/2,Te=G[5]=='f'?film:q.T;let P;
   if(d.fl){const p=si(d.p,d.pu,'Pa','圧力');pOK(p);tOK(d.fl,q.T,p,'流体の温度');tOK(d.fl,q.W,p,'壁の温度');P=props(d.fl,Te,p);P.mus=props(d.fl,q.W,p).mu}
-  else{P={};for(const k of[...HP,...G[4]?['be']:[],...d.g=='sph'?['mus']:[]]){P[k]=si(hv(k)[0],hv(k)[1],QT[k][2],QT[k][0]);if(!(P[k]>0))throw Error(`${QT[k][0]}：0 より大きい値を入れてください`)}}
-  const r=hsolve(d.g,q,P,d.o[d.g]|0),{x,N}=r;if(!Number.isFinite(r.h)||r.h<=0)throw Error('この値の組み合わせでは計算できません');hP=P;
+  else{P={};for(const k of[...HP,...G[4]?['be']:[],...hmus(d)]){P[k]=si(hv(k)[0],hv(k)[1],QT[k][2],QT[k][0]);if(!(P[k]>0))throw Error(`${QT[k][0]}：0 より大きい値を入れてください`)}}
+  const r=hsolve(d.g,q,P,d.o[d.g]|0,d.f[d.g]|0),{x,N}=r;turb=d.g=='pipe'?x.Re>=2300:x.Re>=5e5;if(!Number.isFinite(r.h)||r.h<=0)throw Error('この値の組み合わせでは計算できません');hP=P;
   const c=U.conv(U.value(r.h.toPrecision(15)),U.unit(QT.hh[2]),U.unit(d.u)).y,F=U.fmt(c,3,{});hres=U.str(F);$('hout').dataset.h=r.h;$('hout').dataset.q=r.q;$('hout').innerHTML=`${i_('h')} = ${html(F)} <small>${PU_(d.u)}</small>`;
   I.push([r.q?`壁から流体へ伝わる熱流束：${html(U.fmt(U.value(Math.abs(r.q).toPrecision(15)).x,3,{}))} W/m<sup>2</sup>${r.q<0?'（向きは流体から壁）':''}`:'流体と壁の温度が同じなので、熱は伝わりません。']);
-  for(const w of r.W)I.push([PU_(w),1]);I.push(['実験式なので、条件が合っていてもふつう 10〜25 % 程度の誤差があります。そのため3桁で表示しています。']);
-  $('hgd').innerHTML=`<p>計算の内訳</p>`+[...G[4]?[['Gr',x.Gr],['Ra',x.Ra]]:[['Re',x.Re]],['Pr',x.Pr],['Nu',N[0]]].map(([k,y])=>`<div><span>${i_(k)} ${DN[k][0]}</span><span>${g4(y)}</span></div>`).join('')+r.alt.map(a=>`<div><span>別の式だと（${a[1].replace(' の式','')}）</span><span>${i_('h')} = ${html(U.fmt(U.conv(U.value((a[0]*P.k/r.L).toPrecision(15)),U.unit(QT.hh[2]),U.unit(d.u)).y,3,{}))} ${PU_(d.u)}</span></div>`).join('')+'<br>';
+  for(const w of r.W)I.push([PU_(w),1]);if(!r.sel)I.push([`いまは層流なので、層流用の式を使っています。「使う公式」の選択は、${HS[d.g]}のときに使われます。`]);if(HF[d.g]?.[d.f[d.g]|0]?.[0]=='rm')I.push(['Ranz-Marshall の式は、確認した資料に使える範囲が書かれていませんでした。もとは落下する液滴のための式です。']);I.push(['実験式なので、条件が合っていてもふつう 10〜25 % 程度の誤差があります。そのため3桁で表示しています。']);
+  $('hgd').innerHTML=`<p>計算の内訳</p>`+[...G[4]?[['Gr',x.Gr],['Ra',x.Ra]]:[['Re',x.Re]],['Pr',x.Pr],['Nu',N[0]]].map(([k,y])=>`<div><span>${i_(k)} ${DN[k][0]}</span><span>${g4(y)}</span></div>`).join('')+r.alt.map(a=>`<div><span>ほかの公式だと（${a[1].replace(' の式','')}）</span><span>${i_('h')} = ${html(U.fmt(U.conv(U.value((a[0]*P.k/r.L).toPrecision(15)),U.unit(QT.hh[2]),U.unit(d.u)).y,3,{}))} ${PU_(d.u)}</span></div>`).join('')+'<br>';
   const ls=QT[G[2]][1];$('hfx').innerHTML=`<div>使った式：${N[1]}（出典：${link(N[3])}）</div>${N[2].split('、').slice(1).map(t=>`<div>${t}</div>`).join('')}<div>${i_('Nu')} = ${N[2].split('、')[0]}${N[2]=='4.36'?'':' = '+g4(N[0])}</div><div>${i_('h')} = ${FR(`${i_('Nu')} ${i_('k')}`,ls)} = ${FR(`${g4(N[0])} × ${g4(P.k)}`,g4(r.L))} = ${g4(r.h)} W/(m<sup>2</sup>·K)</div>`;
-  $('hpl').innerHTML=[...HP,...G[4]?['be']:[],...d.g=='sph'?['mus']:[]].map(k=>`<div><span>${QT[k][1]} ${QT[k][0].replace('流体の','')}</span><span>${g4(P[k])} ${PU_(QT[k][2])}</span></div>`).join('')+(d.fl?`<p>${G[5]=='f'?'膜温度':'流体の温度'} ${(Te-273.15).toFixed(2)} °C での値です。${link('cool')} の計算値を近似しています。</p>`:'')}
+  $('hpl').innerHTML=[...HP,...G[4]?['be']:[],...hmus(d)].map(k=>`<div><span>${QT[k][1]} ${QT[k][0].replace('流体の','')}</span><span>${g4(P[k])} ${PU_(QT[k][2])}</span></div>`).join('')+(d.fl?`<p>${G[5]=='f'?'膜温度':'流体の温度'} ${(Te-273.15).toFixed(2)} °C での値です。${link('cool')} の計算値を近似しています。</p>`:'')}
  catch(e){$('hout').innerHTML='<small>計算できません</small>';$('hgd').innerHTML='';I.length=0;I.push([E(e.message),1])}
- $('hinfo').innerHTML=I.map(([t,w])=>`<li${w?' class="w"':''}>${t}</li>`).join('');$('hfd').hidden=$('hpd').hidden=$('hcp').disabled=hres==null;keep()};
+ $('hfig').innerHTML=hfig(d.g,hot,d.o[d.g]|0,turb);$('hinfo').innerHTML=I.map(([t,w])=>`<li${w?' class="w"':''}>${t}</li>`).join('');$('hfd').hidden=$('hpd').hidden=$('hcp').disabled=hres==null;keep()};
 const hview=()=>{hfix();const d=st.ht,G=HG[d.g];$('hcat').innerHTML=Object.keys(HG).map(k=>`<button data-g="${k}" aria-pressed="${k==d.g}">${HG[k][0]}</button>`).join('');
  $('hname').textContent=G[0];$('hratio').textContent=G[1];$('hfl').value=d.fl;$('hT').value=d.T;$('hTu').value=d.Tu;$('hW').value=d.W;$('hWu').value=d.Wu;$('hp').value=d.p;$('hpu').value=d.pu;$('hpp').hidden=!d.fl;$('hTl').textContent=G[6];
+ $('hfow').hidden=!HF[d.g];if(HF[d.g])$('hfo').innerHTML=HF[d.g].map((f,i)=>`<option value="${i}"${i==(d.f[d.g]|0)?' selected':''}>${f[1]}</option>`).join('');
  $('hoptw').hidden=!G[8];if(G[8]){$('hoptl').textContent=G[8][0];$('hopt').innerHTML=G[8][1].map((t,i)=>`<option value="${i}"${i==(d.o[d.g]|0)?' selected':''}>${t}</option>`).join('')}
  const row=k=>`<div><label for="hv-${k}"><b>${QT[k][1]}</b> ${k=='Lh'?({pipe:'管の長さ',plate:'流れ方向の長さ',vp:'板の高さ'})[d.g]:k=='D'&&d.g=='pipe'?'内径':QT[k][0]}</label><input id="hv-${k}" data-k="${k}" value="${E(hv(k)[0])}" autocomplete="off" autocapitalize="off" spellcheck="false"><select id="hx-${k}" data-k="${k}" aria-label="${QT[k][0]}の単位">${QT[k][3].split(' ').map(u=>`<option value="${E(u)}"${u==hv(k)[1]?' selected':''}>${E(O(u))}</option>`).join('')}</select></div>`;
- $('hrow').innerHTML=[...G[3],...d.fl?[]:[...HP,...G[4]?['be']:[],...d.g=='sph'?['mus']:[]]].map(row).join('')+`<p class="s" style="color:inherit">最初の値は例です。使う値に書き換えてください。${d.fl?'':G[5]=='f'?'物性値は、流体と壁の平均の温度での値を入れてください。':'物性値は、流体の温度での値を入れてください。'}</p>`;
- $('hu').innerHTML=QT.hh[3].split(' ').map(u=>`<option value="${E(u)}"${u==d.u?' selected':''}>${E(O(u))}</option>`).join('');$('hh').textContent=`${G[0]}の計算について`;$('hex').innerHTML=`<p>${G[7]}</p><p>熱伝達率 ${i_('h')} は、壁と流体の温度差 1 K、面積 1 m² あたりに、1秒間でどれだけの熱が伝わるかを表します。大きいほど、よく冷えたり温まったりします。熱放射（ふく射）は含みません。空気の自然対流では放射も同じくらい効くことがあるので、放熱全体を見積もるときは別に足してください。</p>`;hcalc()};
+ $('hrow').innerHTML=[...G[3],...d.fl?[]:[...HP,...G[4]?['be']:[],...hmus(d)]].map(row).join('')+`<p class="s" style="color:inherit">最初の値は例です。使う値に書き換えてください。${d.fl?'':G[5]=='f'?'物性値は、流体と壁の平均の温度での値を入れてください。':'物性値は、流体の温度での値を入れてください。'}</p>`;
+ $('hu').innerHTML=QT.hh[3].split(' ').map(u=>`<option value="${E(u)}"${u==d.u?' selected':''}>${E(O(u))}</option>`).join('');$('hh').textContent=`${G[0]}の計算について`;$('hex').innerHTML=`<p>${G[7]}</p>${HN[d.g]?`<p><b>公式の選び方</b>　${HN[d.g]}選ばなかった公式の値も、範囲が合うものは「計算の内訳」に並びます。公式どうしの差は、見積もりの幅の目安になります。</p>`:''}<p>熱伝達率 ${i_('h')} は、壁と流体の温度差 1 K、面積 1 m² あたりに、1秒間でどれだけの熱が伝わるかを表します。大きいほど、よく冷えたり温まったりします。熱放射（ふく射）は含みません。空気の自然対流では放射も同じくらい効くことがあるので、放熱全体を見積もるときは別に足してください。</p>`;hcalc()};
 $('hcat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.ht.g=b.dataset.g;hview();$('hcat').querySelector('[aria-pressed=true]').focus({preventScroll:true})});
 $('hrow').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;hv(k)[e.target.tagName=='SELECT'?1:0]=e.target.value;hcalc()});
 // 「自分で入れる」に変えたときは、それまでの物性値を出発点として欄に入れる
 $('hfl').onchange=e=>{const v=e.target.value;if(!v&&hP)for(const k of[...HP,'be','mus'])if(hP[k]>0)st.ht.v[k]=[U.str(U.fmt(U.conv(U.value(hP[k].toPrecision(15)),U.unit(QT[k][2]),U.unit(hv(k)[1])).y,4,{})),hv(k)[1]];st.ht.fl=v;hview()};
 for(const[i,k]of[['hT','T'],['hTu','Tu'],['hW','W'],['hWu','Wu'],['hp','p'],['hpu','pu'],['hu','u']])$(i).addEventListener('input',e=>{st.ht[k]=e.target.value;hcalc()});
+$('hfo').addEventListener('input',e=>{st.ht.f[st.ht.g]=+e.target.value;hview()});
 $('hopt').addEventListener('input',e=>{st.ht.o[st.ht.g]=+e.target.value;hcalc()});
 $('hrs').onclick=()=>{st.ht={g:st.ht.g};hview()};
 // ---- y⁺ とレイヤーメッシュ ----
@@ -712,7 +741,7 @@ const grp=m=>{const[a,b]=m.split('.');if(/[(\/]/.test(a))return E(m);const g=a.l
 const html=f=>grp(f.m)+(f.e?` × 10<sup>${String(f.e).replace('-','−')}</sup>`:'');
 const show=(v,r)=>{const d=+st.dig;let s=d||U.sigOf(v,r);if(r.u&&r.y.n)s=Math.min(s,Math.max(1,U.usig(r)));return U.fmt(r.y,s,{not:st.not,trim:!!d&&!r.u})};
 const CON=[['c_0','m/s'],['h_P','J s'],['ħ','J s','h/2π'],['e','C'],['k_B','J/K'],['N_A','mol^-1'],['R_gas','J/(mol K)','k_B N_A'],['F_c','C/mol','e N_A'],['Φ_0','Wb','h/2e'],['G_N','m^3/(kg s^2)'],['eps_0','F/m'],['mu_0','N/A^2'],['m_e','kg'],['m_p','kg'],['m_n','kg'],['Da','kg'],['a_0','m'],['E_h','J'],['Ry','J'],['eV','J'],['g_n','m/s^2'],['atm','Pa'],['au','m','','au'],['ly','m','c × ユリウス年'],['pc','m','648000/π au','au'],['L_sun','W','','sun'],['lb','kg','','sp'],['cal','J','','sp'],['cal_IT','J','','btu'],['Btu','J','','btu']].map(([s,u,n,k])=>({s,u,n,k:k||'codata'}));
-$('con').innerHTML=CON.map(({s,u,n,k})=>{const r=U.conv(U.value('1'),U.unit(s),U.unit(u)),x=U.full(r),f=r.u?U.conc(r):x&&!x.m.includes('/')?x:null;return`<div><span><b>${P(s)}</b> ${E(U.tab[s].name)}${/_/.test(s)?` <span class="s">入力：${E(s)}</span>`:''}</span>${link(k)}<span class="v">${f?html(f):html(U.fmt(r.y,16))+'…'} ${P(u)}${n?`（${P(n)} から計算）`:''}</span></div>`}).join('');
+$('con').innerHTML=CON.map(({s,u,n,k})=>{const r=U.conv(U.value('1'),U.unit(s),U.unit(u)),x=U.full(r),f=r.u?U.conc(r):x&&!x.m.includes('/')?x:null;return`<div><span><b>${P(s)}</b> ${E(U.tab[s].name)}</span>${link(k)}<span class="v">${f?html(f):html(U.fmt(r.y,16))+'…'} ${P(u)}${n?`（${P(n)} から計算）`:''}</span></div>`}).join('');
 $('refs').innerHTML=Object.values(REF).map(x=>`<li><a href="${x[1]}" target="_blank" rel="noopener">${E(x[0])}</a><br><span class="s">${E(x[2])}</span></li>`).join('');
 const cite=(f,t,r)=>{const u=[...f.used,...t.used,...r.c],k=new Set(CON.filter(c=>u.includes(c.s)).map(c=>c.k));if(r.note)k.add('codata');return[...k].map(link).join('、')};
 const calc=()=>{$('fx').innerHTML='';ID.forEach(i=>st[i]=$(i).value);keep();res=null;const L=[];let f,t;
@@ -734,47 +763,41 @@ const calc=()=>{$('fx').innerHTML='';ID.forEach(i=>st[i]=$(i).value);keep();res=
  }catch(e){$('out').innerHTML='<small>換算できません</small>';L.unshift([e.message,1])}
  for(const[u,n]of[[f,'換算元'],[t,'換算先']])if(u?.amb)L.push([`${n}の「/」の後に積があります。左から順に計算したので、分母に含めるなら括弧を付けてください。`,1]);
  $('info').innerHTML=L.map(([s,w,h])=>`<li${w?' class="w"':''}>${h?s:P(s)}</li>`).join('');
- same(f);batch(f,t);$('fd').hidden=res==null;['cpv','cpu','save'].forEach(i=>$(i).disabled=res==null)};
+ batch(f,t);$('fd').hidden=res==null;['cpv','cpu','save'].forEach(i=>$(i).disabled=res==null)};
 const nu=(q,w)=>{const o=U.fmt(q.r,12,{trim:1}),d=q.r.d;let h=!o.exact&&d<1000n&&String(q.r.n).length<7?`(${q.r.n}/${d})`:html(o).replace(/( ×|$)/,(o.exact?'':'…')+'$1');if(q.pi){const p='π'+(q.pi==1?'':`<sup>${q.pi}</sup>`);h=q.r.n==q.r.d?p:`${h} × ${p}`}return w&&h.includes('×')?`(${h})`:h};
 const fx=(v,f,t,o,r)=>{const D=U.defs(f,t).map(([k,d])=>`${P(k)} = ${P(/^[\dπ]/.test(d)||!/^\S+$/.test(d)?d:'1 '+d).replace(/(\d)e([+-]?\d+)/g,(_,a,b)=>`${a} × 10<sup>${b.replace('-','−')}</sup>`)}`);
  const S=U.steps(v,f,t,st.from,st.to).map(l=>{const Q=[];l.forEach((x,i)=>{const a=l[i-1],b=l[i+1];if(x===0)Q.push(html(o)+' '+P(st.to));else if(typeof x=='string')Q.push(P(x));else if(/[×÷] $/.test(a)&&x.r.n==x.r.d&&!x.pi)Q.push(Q.pop().replace(/ [×÷] $/,''));else Q.push(nu(x,/[×÷] $/.test(a)||/^ [×÷]/.test(b)))});return`<div>${Q.join('')}</div>`});
  if(!o.exact||r.pi||r.ap||r.u)S[S.length-1]=S.at(-1).replace(/ = (?!.* = )/,' ≈ ');
  $('fx').innerHTML=(D.length?`<p>定義：${D.join('、')}</p>`:'')+S.join('')};
-const same=f=>{let h='';if(f)try{const v=U.value(st.val),seen={};for(const[,l]of CAT)for(const s of l.split(' ')){if(seen[s])continue;seen[s]=1;const t=U.unit(s);if(U.same(f,t)&&f.dim[7]==t.dim[7]){let r;try{r=U.conv(v,f,t)}catch{continue}h+=`<button data-to="${E(s)}"><b>${P(s)}</b><span>${html(show(v,r))}</span></button>`}}}catch{}
- $('same').innerHTML=h||'<p class="s">一覧に同じ次元の単位はありません。</p>'};
 const batch=(f,t)=>{$('bo').value=!f||!t?'':st.bi.split('\n').slice(0,5000).map(l=>{if(!l.trim())return'';try{const v=U.value(l);return U.str(show(v,U.conv(v,f,t)))}catch{return'エラー'}}).join('\n')};
 // プルダウンの中身。換算先には換算できる単位だけを並べる
 const nm=s=>U.list.find(u=>u.s==s)?.name||'',opt=s=>`<option value="${E(s)}">${E(O(s))}${nm(s)?' '+E(nm(s)):''}</option>`;
-const ALL=[...new Set(CAT.flatMap(c=>c[1].split(' ')))],INFO=Object.fromEntries(ALL.map(s=>[s,U.unit(s)])),DIRECT='<option value="*">直接入力…</option>';
+const ALL=[...new Set(CAT.flatMap(c=>c[1].split(' ')))],INFO=Object.fromEntries(ALL.map(s=>[s,U.unit(s)]));
 const units=i=>CAT[i][1].split(' ');
-const targets=()=>{let f;try{f=U.unit(st.from)}catch{return[]}const c=CON.find(c=>c.s==st.from),e=U.eq(f),own=units(cat).includes(st.from)&&!cust.from;
+const targets=()=>{let f;try{f=U.unit(st.from)}catch{return[]}const c=CON.find(c=>c.s==st.from),e=U.eq(f),own=units(cat).includes(st.from);
  let a=(own?units(cat):ALL).filter(s=>U.same(f,INFO[s])||(own&&e&&U.eq(INFO[s])));if(c&&CAT[cat][0]=='定数')a.unshift(c.u);
  if(!a.some(s=>s!=st.from))a.push(c?c.u:U.dim(f.dim).replace(/（.*/,''));return[...new Set(a)]};
 // 例や履歴を開いたときは、両方の単位を含む種類に切り替える
 const find=()=>{const h=(i,s)=>units(i).includes(s);if(h(cat,st.from)&&h(cat,st.to))return;const b=CAT.findIndex((c,i)=>h(i,st.from)&&h(i,st.to)),f=CAT.findIndex((c,i)=>h(i,st.from));cat=b>=0?b:h(cat,st.from)||f<0?cat:f};
-const sync=()=>{const u=units(cat),a=targets();
- $('fs').innerHTML=u.map(opt).join('')+DIRECT;$('ts2').innerHTML=a.map(opt).join('')+DIRECT;
- for(const[k,id,l]of[['from','fs',u],['to','ts2',a]]){const c=cust[k]||!l.includes(st[k]);$(id).value=c?'*':st[k];$(k).hidden=!c}
+const sync=()=>{const put=(id,l,v)=>{$(id).innerHTML=(l.includes(v)?l:[...l,v]).map(opt).join('');$(id).value=v};put('fs',units(cat),st.from);put('ts2',targets(),st.to);
  $('cat').innerHTML=CAT.map(([c],i)=>`<button data-c="${i}" aria-pressed="${i==cat}">${c}</button>`).join('')};
 // 換算元を変えて換算できなくなったら、換算先を選び直す
-const setFrom=v=>{st.from=$('from').value=v;const a=targets();if(cust.to||!a.includes(st.to)||st.to==v){cust.to=false;$('to').value=a.find(s=>s!=v)||a[0]||st.to}calc();sync()};
+const setFrom=v=>{st.from=$('from').value=v;const a=targets();if(!a.includes(st.to)||st.to==v){$('to').value=a.find(s=>s!=v)||a[0]||st.to}calc();sync()};
 const hist=()=>{$('hist').innerHTML=st.hist.map((h,i)=>`<div><span>${E(h.val)} ${P(h.from)} = <b>${E(h.res)}</b> ${P(h.to)}</span><button data-h="${i}">開く</button><button data-x="${i}">削除</button></div>`).join('')||'<p class="s">「履歴に残す」を押した換算がここに並びます。この端末だけに保存されます。</p>'};
 const copy=async(b,s)=>{const t=b.dataset.t||=b.textContent;try{await navigator.clipboard.writeText(s);b.textContent='コピーしました'}catch{b.textContent='コピーできません'}setTimeout(()=>b.textContent=t,1400)};
-const set=o=>{for(const k in o){$(k).value=o[k];if(k in cust)cust[k]=false}calc();find();sync()};
+const set=o=>{for(const k in o)$(k).value=o[k];calc();find();sync()};
 ID.forEach(i=>$(i).addEventListener('input',calc));
-$('from').addEventListener('input',sync);
-$('fs').onchange=e=>{if(e.target.value=='*'){cust.from=true;sync();$('from').focus()}else{cust.from=false;setFrom(e.target.value)}};
-$('ts2').onchange=e=>{if(e.target.value=='*'){cust.to=true;sync();$('to').focus()}else{cust.to=false;$('to').value=e.target.value;calc();sync()}};
+$('fs').onchange=e=>setFrom(e.target.value);
+$('ts2').onchange=e=>{$('to').value=e.target.value;calc();sync()};
 $('swap').onclick=()=>set({from:st.to,to:st.from});
 $('cpv').onclick=e=>copy(e.currentTarget,res);$('cpu').onclick=e=>copy(e.currentTarget,res+' '+st.to);$('cpf').onclick=e=>copy(e.currentTarget,[...$('fx').children].map(x=>x.innerHTML.replace(/<sup>(.*?)<\/sup>/g,'^$1').replace(/<sub>/g,'_').replace(/<[^>]+>/g,'').replace(/\u2009/g,'').replace(/&amp;/g,'&')).join('\n'));$('qcp').onclick=e=>copy(e.currentTarget,cres);$('ycp').onclick=e=>copy(e.currentTarget,yres);$('hcp').onclick=e=>copy(e.currentTarget,hres);$('ncp').onclick=e=>copy(e.currentTarget,nres);$('cpb').onclick=e=>copy(e.currentTarget,$('bo').value);
 $('save').onclick=()=>{st.hist.unshift({val:st.val,from:st.from,to:st.to,res});st.hist.length=Math.min(st.hist.length,50);keep();hist()};
 $('ex').innerHTML=EX.map((x,i)=>`<button data-e="${i}">${E(x[3])}</button>`).join('');
-const go=()=>$('top').scrollIntoView();
+const go=()=>scrollTo(0,0);
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.n){st.nd.n=d.n;st.nd.f=0;st.nd.t=d.n;nview();if(b.closest('#nall'))$('top').scrollIntoView();else $('ncat').querySelector('[aria-pressed=true]').focus({preventScroll:true});return}
+ if(d.n){st.nd.n=d.n;st.nd.f=0;st.nd.t=d.n;nview();if(b.closest('#nall'))scrollTo(0,0);else $('ncat').querySelector('[aria-pressed=true]').focus({preventScroll:true});return}
  if(d.e){const x=EX[d.e];set({val:x[0],from:x[1],to:x[2]});go()}
- else if(d.c){cat=+d.c;const u=units(cat);cust.from=false;setFrom(u.includes(st.from)?st.from:u[0]);$('cat').children[cat].focus({preventScroll:true})}
- else if(d.to){set({to:d.to});go()}
+ else if(d.c){cat=+d.c;const u=units(cat);setFrom(u.includes(st.from)?st.from:u[0]);$('cat').children[cat].focus({preventScroll:true})}
  else if(d.h){const{val,from,to}=st.hist[d.h];set({val,from,to});go()}
  else if(d.x){st.hist.splice(d.x,1);keep();hist()}});
 const TEST=`1|in|cm|2.54
@@ -850,5 +873,13 @@ $('ts').closest('details').addEventListener('toggle',()=>{if($('tr').dataset.don
 const start=d=>{let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch{}load(s);load(d);calc();find();sync();hist();nview();hview();yview();cview();route()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>st);hot?.ready?hot.ready(start):start(hot?.data);
 }
-</script><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</script><div id="newv" hidden style="position:fixed;inset:auto 12px 12px;z-index:9;display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--key);color:var(--keyink);padding:10px 14px;border-radius:8px"><span>新しい版があります</span><button id="newb" style="background:none;color:inherit;border-color:currentColor">更新する</button></div>
+<script>{
+// 新しい版の確認は、つながっているときだけ。使い始める前なら自動で切り替え、使っている途中ならボタンを出す
+const w=navigator.serviceWorker;if(w){const had=!!w.controller;let used=false,done=false;const go=()=>{if(!done){done=true;location.reload()}};
+for(const x of['pointerdown','keydown'])addEventListener(x,()=>used=true,true);
+w.addEventListener('controllerchange',()=>{if(had)used?document.getElementById('newv').hidden=false:go()});document.getElementById('newb').onclick=go;
+const look=()=>{if(navigator.onLine||!had)w.register('sw.js',{updateViaCache:'none'}).then(r=>had&&r.update()).catch(()=>{})};
+document.readyState=='complete'?look():addEventListener('load',look);addEventListener('online',look)}
+}</script>
 </body></html>
