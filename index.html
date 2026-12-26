@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SciCalc</title>
-<meta name="description" content="単位換算、無次元数、熱伝達率、y⁺、クーラン数を計算するアプリ">
+<meta name="description" content="単位換算と、流れ、熱、解析の計算をするアプリ">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -36,10 +36,10 @@ button[aria-pressed=true],.main{background:var(--key);color:var(--keyink);border
 #f{display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);gap:10px 8px;align-items:start}
 #f>:first-child{grid-column:1/-1}#f input[hidden]{display:none}#f select+input{margin-top:8px}#f select{text-overflow:ellipsis}sub,sup{line-height:0;white-space:nowrap}#top h2{font-size:18px}[hidden]{display:none!important}
 #hd{background:var(--brand);color:#fff;padding:20px max(16px,calc(50vw - 540px)) 12px}#app{font-size:clamp(30px,5vw,40px);font-weight:700;line-height:1.05;margin:0 0 14px}#app::after{content:"";display:inline-block;width:.28em;height:.28em;margin-left:.18em;border-radius:50%;background:var(--spark)}#upd{padding:8px max(16px,calc(50vw - 540px)) 32px;font-size:14px;color:var(--sub)}
-#tabs{display:flex;flex-wrap:wrap;gap:4px}#tabs a{color:#fff;padding:9px clamp(7px,2.6vw,16px);min-height:44px;text-decoration:none;font-weight:500;border-radius:8px}#tabs a[aria-current]{background:var(--key);color:var(--keyink)}#tabs a:focus-visible{outline-color:#fff}
+#tabs{display:flex;flex-wrap:wrap;gap:4px}#tabs a{color:#fff;padding:9px clamp(7px,2.6vw,16px);min-height:44px;text-decoration:none;font-weight:500;border-radius:8px}#tabs a[aria-current]{background:var(--key);color:var(--keyink)}#tabs a:focus-visible,#sub a:focus-visible{outline-color:#fff}#tabs a{padding-inline:clamp(12px,4vw,20px)}#sub{display:flex;flex-wrap:wrap;gap:2px 6px;margin-top:8px}#sub a{color:#fff;font-size:15px;padding:8px clamp(5px,1.8vw,12px) 6px;min-height:40px;text-decoration:none;border-bottom:3px solid transparent}#sub a[aria-current]{border-color:#fff;font-weight:700}
 #top #nname,#top #hname{font-size:22px;margin-top:4px}#nratio,#hratio{margin-bottom:14px}.nsel{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}.nsel select{font-size:16px}
 .nprop{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:14px}.nprop select,.nprop input{font-size:16px}.tp>div{display:grid;grid-template-columns:minmax(0,1fr) 82px;gap:6px}.tp select{padding:8px}
-#top .npd+.nfd{border-top:0;margin-top:-14px}.npl div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}#ylt{width:100%;border-collapse:collapse;font-size:15px}#ylt th,#ylt td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}#ylt th{font-weight:500}.npl p{margin:10px 0 0;font-size:14px}
+#top .npd+.nfd{border-top:0;margin-top:-14px}.npl div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}.pfig svg{display:block;width:100%;max-width:460px;margin:0 0 12px}.pfig text{fill:currentColor;font-size:14px}.mh,.mr{gap:8px!important}#mcrow .mh,#mcrow .mr{grid-template-columns:20px minmax(0,1fr) minmax(0,1fr) 44px}#mcrow .mh{font-size:14px;margin-bottom:4px}.mr button{padding:0}#mcrow .ma{grid-template-columns:auto minmax(0,1fr);align-items:end;gap:12px;margin:12px 0}.ma>div{max-width:220px}.mt{width:100%;border-collapse:collapse;font-size:14px}.mt th,.mt td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);font-weight:400;line-height:1.3;vertical-align:bottom}.mt tr:first-child th{font-weight:500}.mt th:first-child{text-align:left;font-weight:700}#ylt{width:100%;border-collapse:collapse;font-size:15px}#ylt th,#ylt td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}#ylt th{font-weight:500}.npl p{margin:10px 0 0;font-size:14px}
 .nrow>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1.05fr);gap:8px;align-items:center;margin-bottom:8px;line-height:1.3}.nrow label b{font-size:18px;margin-right:4px}.nrow input,.nrow select{font-size:16px;padding:8px}.nrow em{font-style:normal;font-weight:500}
 .nout{font-size:clamp(30px,7vw,52px);font-weight:700;line-height:1.15;margin:20px 0 8px;overflow-wrap:anywhere}.nout sup{font-size:.55em}.nout small{font-size:.6em;font-weight:500}
 .ninfo{margin:0 0 12px;padding:0;list-style:none;font-size:15px}.ninfo .w{color:var(--red);font-weight:500}
@@ -56,7 +56,7 @@ button[aria-pressed=true],.main{background:var(--key);color:var(--keyink);border
 #opt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;max-width:520px}#opt select{font-size:16px}
 </style>
 <header id="hd"><p id="app">SciCalc</p>
-<nav id="tabs" aria-label="機能"><a href="#convert">単位換算</a><a href="#dimensionless">無次元数</a><a href="#heat-transfer">熱伝達率</a><a href="#y-plus">y⁺</a><a href="#courant">クーラン数</a></nav></header>
+<nav id="tabs" aria-label="分野"></nav><nav id="sub" aria-label="計算の種類"></nav></header>
 <section id="top">
 <div class="vc"><h1>単位換算</h1>
 <h2 id="uh">単位を選ぶ</h2>
@@ -138,6 +138,10 @@ button[aria-pressed=true],.main{background:var(--key);color:var(--keyink);border
 <details open class="nfd" id="qfd"><summary>計算式</summary><div class="nfx" id="qfx"></div></details>
 <div class="row"><button class="main" id="qcp">値をコピー</button><button id="qrs">例の値に戻す</button></div>
 </div>
+<div class="vf" id="frtop" hidden></div>
+<div class="ve" id="entop" hidden></div>
+<div class="vi" id="titop" hidden></div>
+<div class="vm" id="mctop" hidden></div>
 </section>
 <style>
 #ex button{border-color:var(--line)}
@@ -169,6 +173,44 @@ button[aria-pressed=true],.main{background:var(--key);color:var(--keyink);border
 <p class="s">参考：<span id="yref"></span></p>
 <p><b>成長率</b>　隣り合う層の厚さの比です。ふつうは 1.1〜1.3 くらいにします。</p>
 <p><b>注意</b>　ここでの値は、平板やなめらかな円管の摩擦係数を使った見積もりです。実際の形では場所ごとに壁の摩擦が違うので、一度計算してから y⁺ の分布を確認し、メッシュを直してください。外側の流れでは、長さ L に先端から見たい場所までの距離を使います。</p></section>
+<section class="vf" hidden><h2>流量を入れるときの注意</h2>
+<p>ここで出る流速は、断面全体の平均です。CFD の速度入口に一様な流速を入れるときは、この値をそのまま使えます。円管の中心の流速はこれより速く、発達した層流では平均の2倍になります。</p>
+<ul class="yl"><li><b>気体の流量計の値</b>　NL/min や Sm³/h は、決められた標準状態での体積に直した流量です。実際の温度と圧力での体積流量とは違います。標準状態の決め方は機器によって 0 °C、20 °C などと違うので、流量計の説明書にある標準状態の密度を掛けて質量流量に直し、「質量流量」に入れてください。</li>
+<li><b>水力直径</b>　円管でない断面を、円管に置きかえて考えるための直径です。乱流では、円管の式に水力直径を入れるとよく合います。層流では断面の形による差が大きく、ずれやすくなります。</li>
+<li><b>濡れ縁</b>　流体が壁に触れている長さです。水路のように上が開いているときは、水面の長さを含めません。</li></ul></section>
+<section class="ve" hidden><h2>助走区間の使い方</h2>
+<p>管の入口では流速がほぼ一様で、壁ぎわの遅い層が少しずつ厚くなり、中央で出会うと速度の分布が変わらなくなります。ここまでの長さが助走区間です。温度の分布にも、同じような助走区間があります。</p>
+<ul class="yl"><li><b>CFD の入口の決め方</b>　見たい場所の流れが発達しているはずなら、入口をこの長さ以上手前に置くか、発達した速度分布を入口に与えます。</li>
+<li><b>圧力損失と熱伝達</b>　助走区間の中では、発達した流れよりどちらも大きくなります。管がこの長さより短いときは、発達した流れの式をそのまま使うと小さく見積もります。</li>
+<li><b>層流は長い</b>　層流では Re に比例して長くなり、Re = 2000 で内径の 110 倍を超えます。乱流は内径の 20〜30 倍くらいで済みます。</li></ul>
+<p><b>注意</b>　どこを「発達した」とみなすかで、値は変わります。曲がりや弁のすぐ下流では、この式より長くかかることがあります。円管以外の断面では、水力直径を入れた目安です。乱流の温度の助走区間は「約 10 倍」という簡単な目安で、Re や Pr による違いは入っていません。</p></section>
+<section class="vi" hidden><h2>入口の種類の選び方</h2>
+<ul class="yl"><li><b>発達した管内流</b>　長い管やダクトを通ってきた流れです。乱流強度は Re から自動で決まります。</li>
+<li><b>管・ダクト（I を入れる）</b>　乱流強度がわかっているとき、または別の値を試したいときに選びます。</li>
+<li><b>長さスケールを入れる</b>　多孔板や案内羽根の下流などで、渦の大きさを開口の寸法から決めるときに使います。</li>
+<li><b>壁ぎわに乱流境界層がある</b>　入口の壁にもう境界層ができているときです。長さスケールを、境界層の厚さの 0.4 倍とします。</li>
+<li><b>外部流れ</b>　翼や車体のまわりなど、広い空間から来る流れです。粘性比は 1〜10 にします。</li></ul>
+<h2 style="margin-top:26px">乱流強度の目安</h2>
+<p>1 % 以下は乱れが小さい流れ、10 % を超えると乱れが大きい流れです。発達した管内流は数 % になります。Fluent の既定値は 5 % です。</p>
+<h2 style="margin-top:26px">Fluent に入れるとき</h2>
+<ul class="yl"><li><b>管やダクトでは水力直径で入れる</b>　「Intensity and Hydraulic Diameter」を選べば、長さスケールは Fluent が計算します。</li>
+<li><b>長さスケールを直接入れるときの注意</b>　このタブの ℓ は、ε = C<sub>μ</sub><sup>3/4</sup> k<sup>3/2</sup> / ℓ という定義です。新しい版のガイドでは、ℓ の式に乱流モデルに合わせるための定数が加わっています。版によって ℓ の定義が違う可能性があるので、「Turbulent Length Scale」には入れず、k と ε、または k と ω を直接入れるほうが確実です。</li>
+<li><b>粘性比の大きさ</b>　発達した管内流では、Re が高いほど大きくなり、100 くらいまでは普通です。1〜10 という目安は、外部流れのものです。</li></ul>
+<p class="s">参考：<span id="tiref"></span></p>
+<p><b>注意</b>　入口の全体に同じ値を与えるための見積もりです。入口のすぐ近くを見たいときや、結果が入口条件に左右されるときは、発達した流れを別に計算して、その分布を与えてください。</p></section>
+<section class="vm" hidden><h2>GCI の見方</h2>
+<p>GCI は、いちばん細かいメッシュの結果に、メッシュによる誤差がどれくらい残っていそうかを表します。小さいほど、メッシュを細かくしても結果が変わりにくくなっています。何 % 以下ならよいかは、何に使うかで決めてください。</p>
+<ul class="yl"><li><b>3つと4つ</b>　未知数が3つなので、メッシュは最低3つ必要です。3つでは式が必ずぴったり合います。4つあると、1段ずらした3つでも計算して、結果が安定しているか確かめられます。</li>
+<li><b>反復計算を先に収束させる</b>　残差が3桁、できれば4桁下がってから使います。反復による誤差は、メッシュによる誤差の10分の1以下が目安です。</li>
+<li><b>振動するとき</b>　細かくするたびに結果が上下しても、その幅が縮んでいれば計算できます。縮んでいないときは、収束していないと表示します。</li>
+<li><b>細かさの差</b>　要素の幅を、1段ごとに 1.3 倍以上変えます（経験による目安です）。要素数では、3D で約 2.2 倍、2D で約 1.7 倍です。</li>
+<li><b>変え方をそろえる</b>　全体を同じ割合で細かくします。一部だけを細かくすると、要素数から求めた比が合わなくなります。局所の値を見るなら、その場所の要素の幅を直接入れても構いません。要素の種類と次数、計算の設定もそろえてください。</li>
+<li><b>桁数を多めに入れる</b>　差をもとに計算するので、丸めた値を入れると次数が大きく変わります。</li></ul>
+<h2 style="margin-top:26px">流体で使うとき</h2>
+<p>圧力損失、抗力、平均の熱伝達率のような、全体をまとめた値が向いています。壁関数を使うときは、細かくすると y⁺ も変わります。y⁺ が使える範囲から外れると、収束しているように見えなくなります。</p>
+<h2 style="margin-top:26px">構造で使うとき</h2>
+<p>変位、固有振動数、R のついた部分の応力などに使えます。内側の鋭い角、点荷重、拘束の端の応力は、細かくするほど大きくなり続けるので使えません。最大応力は場所が動きやすいので、同じ点の値で比べてください。</p>
+<p><b>注意</b>　GCI でわかるのは、メッシュによる誤差だけです。乱流モデル、材料の値、境界条件の間違いはわかりません。</p></section>
 <section class="vh" hidden><h2 id="hh"></h2><div id="hex"></div></section>
 <style>#bt{display:grid;grid-template-columns:1fr 1fr;gap:10px}#bt textarea{height:190px;font-size:16px}
 #hist div{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}#hist span{flex:1;overflow-wrap:anywhere}
@@ -196,7 +238,7 @@ details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;m
 <details><summary>精度と限界</summary><p>有理数を分子と分母の整数で持つので、途中で丸めません。π は記号のまま約分し、残った場合だけ120桁の値を掛けます。丸めは表示時に一度だけ、最近接偶数丸めです。平方根が割り切れない場合は120桁相当で計算します。</p><p>測定値の定数は CODATA 2022 の推奨値です（「定数と出典」に一覧があります）。不確かさは定数どうしを独立とみなして合成するため、相関の強い定数を組み合わせると実際と異なります。dB や pH などの対数単位には対応していません。</p></details>
 <details><summary id="ts">自己検証</summary><div id="tr" class="s"></div></details>
 </section>
-<footer id="upd">最終更新：<time datetime="2026-12-25T22:19+09:00">2026年12月25日 22:19</time>（日本時間）</footer>
+<footer id="upd">最終更新：<time datetime="2026-12-26T18:07+09:00">2026年12月26日 18:07</time>（日本時間）</footer>
 <script id="eng">
 const U=(()=>{
 const abs=a=>a<0n?-a:a,gcd=(a,b)=>{a=abs(a);b=abs(b);while(b)[a,b]=[b,a%b];return a},T=n=>10n**BigInt(n);
@@ -424,7 +466,7 @@ const O=s=>s.replace(SR,k=>SYM[k][1]).replace(/\^([+-]?\d+)(?![.\d])/g,(_,n)=>[.
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const CAT=[['長さ','m km cm mm μm nm pm fm Å in ft yd mi mil nmi au ly pc a_0'],['質量','kg g mg μg t Da lb oz gr ct slug m_e m_p m_n'],['時間','s ms μs ns ps fs min h d wk yr Myr'],['温度','K °C °F °R Δ°C Δ°F'],['エネルギー','J kJ MJ eV keV MeV GeV E_h Ry cal kcal cal_IT kWh erg Btu tTNT'],['等価換算','eV nm cm^-1 THz GHz Hz rad/s K °C J meV keV E_h Ry kJ/mol kcal/mol μm Å u kg m_e MeV'],['モルエネルギー','kJ/mol kcal/mol J/mol'],['波数・振動','cm^-1 m^-1 Hz kHz MHz GHz THz rad/s rpm rev/s'],['圧力','Pa hPa kPa MPa GPa bar mbar atm Torr mmHg inHg psi ksi dyn/cm^2'],['力','N kN mN μN pN dyn kgf lbf'],['仕事率','W mW kW MW GW hp PS erg/s Btu/h L_sun'],['面積','m^2 cm^2 mm^2 km^2 ha acre in^2 ft^2 b mb darcy'],['体積','m^3 L mL μL cm^3 gal gal_UK floz in^3 ft^3'],['速度','m/s km/s km/h mph kn ft/s c_0'],['加速度','m/s^2 Gal g_n ft/s^2'],['密度','kg/m^3 g/cm^3 g/L lb/ft^3'],['濃度','mol/m^3 M mM μM nM'],['粘度','Pa*s mPa*s P cP'],['動粘度','m^2/s cm^2/s mm^2/s St cSt'],['熱','W/(m*K) W/(cm*K) cal/(cm*s*K) J/(kg*K) cal/(g*K) J/(mol*K) W/(m^2*K)'],['電磁気','A mA μA C Ah mAh e statC V F μF pF Ω kΩ S H mH Wb Mx T mT G A/m Oe D C*m V/Hz^0.5 nV/Hz^0.5'],['放射線','Bq MBq Ci mCi Gy mGy rd Sv mSv μSv rem R'],['角度','rad mrad deg arcmin arcsec mas gon rev sr'],['光','cd mcd lm lx'],['その他','kat U Jy % ppm ppb ppt'],['定数','c_0 h_P ħ e k_B N_A R_gas F_c Φ_0 G_N eps_0 mu_0 m_e m_p m_n a_0 E_h g_n']];
 const EX=[['1','m_e','MeV','電子の静止エネルギー'],['532','nm','eV','光子のエネルギー'],['25.0','°C','K','温度'],['1.234(5)','kcal/mol','cm^-1','不確かさつき'],['1','atm','psi','圧力'],['0.12','cal/(cm*s*K)','W/(m*K)','熱伝導率'],['5','nV/Hz^0.5','V/Hz^0.5','雑音密度']];
-let st={co:{},yp:{},ht:{},nd:{n:'Re',f:0,t:'Re',v:{}},val:'1.234(5)',from:'kcal/mol',to:'cm^-1',dig:'10',not:'a',bi:'1.0\n2.5\n1.20e3',hist:[]},cat=0,res=null;
+let st={tab:{},fr:{},en:{},ti:{},mc:{},co:{},yp:{},ht:{},nd:{n:'Re',f:0,t:'Re',v:{}},val:'1.234(5)',from:'kcal/mol',to:'cm^-1',dig:'10',not:'a',bi:'1.0\n2.5\n1.20e3',hist:[]},cat=0,res=null;
 const REF={codata:['CODATA 2022','https://physics.nist.gov/cuu/Constants/Table/allascii.txt','NIST, Fundamental Physical Constants, Complete Listing, 2022 CODATA adjustment.'],
 paper:['CODATA 2022（論文）','https://doi.org/10.1103/RevModPhys.97.025002','P. J. Mohr, D. B. Newell, B. N. Taylor, E. Tiesinga, “CODATA recommended values of the fundamental physical constants: 2022”, Rev. Mod. Phys. 97, 025002 (2025).'],
 au:['IAU 2012 決議 B2','https://arxiv.org/pdf/1510.07674','天文単位の定義。リンク先は IAU 2015 決議 B3 の文書で、脚注4に決議 B2 の定義値が載っています。'],
@@ -461,6 +503,15 @@ fdb:['Ansys Fluent ユーザーガイド（密度ベース）','https://ansyshel
 fvo:['Fluent の VOF 陽解法の説明','https://www.scribd.com/document/517832945/sub-timestep-vof','体積分率だけ細かい時間刻みに分け、その最大クーラン数の既定値が 0.25 であること。'],
 fle:['Ansys フォーラム（LES の時間刻み）','https://innovationspace.ansys.com/forum/?p=295765','見たい領域で CFL = 1 を目標にすること。'],
 cool:['CoolProp','https://doi.org/10.1021/ie4033999','I. H. Bell, J. Wronski, S. Quoilin, V. Lemort, Ind. Eng. Chem. Res. 53, 2498–2508 (2014). 水と空気の物性値は CoolProp 8.1.0 で計算しました。'],
+adh:['Ansys（水力直径）','https://innovationspace.ansys.com/courses/wp-content/uploads/sites/5/2024/01/Tidbits-Turbulence-Lesson-8.pdf','水力直径 = 4 × 断面積 ÷ 濡れ縁の長さ。'],
+pue:['Purdue大 講義資料（管内流）','https://engineering.purdue.edu/~wassgren/teaching/ME30800/NotesAndReading/PipeFlows_Introduction_Reading.pdf','速度の助走区間。層流 0.06 Re、乱流 4.4 Re^(1/6)。'],
+dur:['Durst らの式（助走区間）','https://arxiv.org/pdf/1001.5389','F. Durst ほか, J. Fluids Eng. 127, 1154 (2005) の層流の助走区間の式。リンク先は、この式を式(16)として載せている別の論文です。原著の本文は確認していません。'],
+fth:['FAMU-FSU EML 3016（温度の助走区間）','https://web1.eng.famu.fsu.edu/~alvi/EML3016/Lecture-notes-new/thermal%20considerations%20in%20pipe%20flows/tsld001.htm','温度の助走区間。層流 0.05 Re Pr、乱流 約 10 D。'],
+ftb:['Fluent ユーザーガイド（乱流の入口条件、12.0）','https://www.afs.enea.it/project/neptunius/docs/fluent/html/ug/node238.htm','乱流強度、長さスケール、粘性比から k、ε、ω を求める式と、入れ方の選び方。'],
+ftn:['Ansys Fluent ユーザーガイド（境界条件、2024 R2）','https://ansyshelp.ansys.com/public/Views/Secured/corp/v242/en/flu_ug/flu_ug_bcs_sec_bound_cond.html','乱流強度の既定値 5 %、粘性比の目安（内部流れでは 100 くらいまで）。'],
+gcr:['Roache (1994)','https://doi.org/10.1115/1.2910291','P. J. Roache, “Perspective: A Method for Uniform Reporting of Grid Refinement Studies”, J. Fluids Eng. 116, 405–413 (1994). GCI を提案した論文。原著の本文は確認していません。'],
+gcc:['Celik ほか (2008)','https://doi.org/10.1115/1.2960953','I. B. Celik ほか, “Procedure for Estimation and Reporting of Uncertainty Due to Discretization in CFD Applications”, J. Fluids Eng. 130, 078001 (2008). 次数、推定値、GCI の求め方。本文の式(1)〜(7) と表1の計算例で確かめました。'],
+gcn:['NASA（格子収束の解説）','https://www.grc.nasa.gov/www/wind/valid/tutorial/spatconv.html','GCI の式、安全率（3つ以上で 1.25、2つで 3.0）と計算例。'],
 btu:['NIST SP 811（IT）','https://www.nist.gov/node/777646','国際蒸気表カロリーと Btu(IT) の定義。']};
 const link=k=>`<a href="${REF[k][1]}" target="_blank" rel="noopener">${REF[k][0]}</a>`;
 // ---- 無次元数 ----
@@ -532,8 +583,14 @@ $('nfl').onchange=e=>{st.nd.fl=e.target.value;nview()};$('nTu').onchange=e=>{st.
 const tchg=()=>{fill();for(const k of PK){const i=$('nv-'+k);if(i&&nP)i.value=nv(k)[0]}plist();ncalc()};
 $('nform').onchange=e=>{st.nd.f=+e.target.value;nview()};$('ntgt').onchange=e=>{st.nd.t=e.target.value;nview()};
 $('nrs').onclick=()=>{Object.assign(st.nd,{v:{},fl:'water',T:'20',Tu:'°C',p:'1',pu:'atm'});nview()};
-const VW={convert:'vc',dimensionless:'vn','heat-transfer':'vh','y-plus':'vy',courant:'vq'};
-const route=()=>{const h=location.hash.slice(1),n=Object.prototype.hasOwnProperty.call(VW,h)?h:'convert';for(const k in VW)for(const e of document.querySelectorAll('.'+VW[k]))e.hidden=k!=n;document.querySelectorAll('#tabs a').forEach(a=>a.hash.slice(1)==n?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
+const VW={convert:'vc',dimensionless:'vn','flow-rate':'vf','entrance-length':'ve','heat-transfer':'vh','y-plus':'vy',courant:'vq','inlet-turbulence':'vi','mesh-convergence':'vm'};
+// 上の段（分野）と、下の段（計算の種類）。分野を押すと、その中で最後に使った計算を開く
+const GR=[['換算',{convert:'単位換算'}],['流れ',{dimensionless:'無次元数','flow-rate':'流量と流速','entrance-length':'助走区間'}],['熱',{'heat-transfer':'熱伝達率'}],['解析',{'y-plus':'y⁺',courant:'クーラン数','inlet-turbulence':'入口条件','mesh-convergence':'メッシュ収束'}]];
+const route=()=>{const h=location.hash.slice(1),n=Object.prototype.hasOwnProperty.call(VW,h)?h:'convert';for(const k in VW)for(const e of document.querySelectorAll('.'+VW[k]))e.hidden=k!=n;const gi=GR.findIndex(x=>n in x[1]);if(!st.tab||typeof st.tab!='object'||Array.isArray(st.tab))st.tab={};st.tab[gi]=n;
+ $('tabs').innerHTML=GR.map(([l,m],i)=>`<a href="#${Object.prototype.hasOwnProperty.call(m,st.tab[i])?st.tab[i]:Object.keys(m)[0]}"${i==gi?' aria-current="true"':''}>${l}</a>`).join('');
+ const m=Object.entries(GR[gi][1]);$('sub').hidden=m.length<2;$('sub').innerHTML=m.map(([h,l])=>`<a href="#${h}"${h==n?' aria-current="page"':''}>${l}</a>`).join('');keep()};
+// 押したタブを描き直しても、キーボードの位置が失われないようにする
+for(const i of['tabs','sub'])$(i).addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.hash!=location.hash&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();location.hash=a.hash;route();$(i).querySelector('[aria-current]').focus({preventScroll:true})}});
 addEventListener('hashchange',route);
 // ---- 熱伝達率 ----
 const PU_=s=>P(s);
@@ -677,7 +734,7 @@ const yview=()=>{yfix();const d=st.yp;for(const i in YI)$(i).value=d[YI[i]];$('y
  $('yrow').innerHTML=[d.s=='h'?'yp':'y1','v',d.g=='pipe'?'D':'Lh',...d.fl?[]:['rho','mu']].map(row).join('')+'<p class="s" style="color:inherit">最初の値は例です。使う値に書き換えてください。</p>';ycalc()};
 for(const i in YI)$(i).addEventListener('input',e=>{st.yp[YI[i]]=e.target.value;['yg','ys','yfl'].includes(i)?yview():ycalc()});
 $('yrow').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;yv(k)[e.target.tagName=='SELECT'?1:0]=e.target.value;ycalc()});
-$('yref').innerHTML=['afw','afo','abu','acx'].map(link).join('、');
+$('tiref').innerHTML=['ftb','ftn'].map(link).join('、');$('yref').innerHTML=['afw','afo','abu','acx'].map(link).join('、');
 $('yrs').onclick=()=>{st.yp={};yview()};
 // ---- クーラン数 ----
 Object.assign(QT,{co:['目標のクーラン数',i_('C'),'1','1','1'],dt:['時間刻み','Δ'+i_('t'),'s','s ms μs ns','1.00','ms'],tt:['計算したい時間',i_('T','all'),'s','s ms min h','1.00','s'],pe:['現象の周期（なければ空欄）',i_('T','p'),'s','s ms min h','','s'],as:['音速',i_('a'),'m/s','m/s km/s km/h ft/s','343']});
@@ -722,6 +779,144 @@ for(const i in CI)$(i).addEventListener('input',e=>{st.co[CI[i]]=e.target.value;
 $('qu').addEventListener('input',e=>{st.co[st.co.s=='t'?'ut':'ux']=e.target.value;ccalc()});
 $('qrow').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;cv(k)[e.target.tagName=='SELECT'?1:0]=e.target.value;ccalc()});
 $('qrs').onclick=()=>{st.co={};cview()};
+// ---- 流量と流速・助走区間・入口条件・メッシュ収束（4つで共通の画面の作り） ----
+const LU='m cm mm μm in ft';
+Object.assign(QT,{ra:['辺の長さ a',i_('a'),'m',LU,'100','mm'],rb:['辺の長さ b',i_('b'),'m',LU,'50.0','mm'],Do:['外側の管の内径',i_('D','o'),'m',LU,'50.0','mm'],Di:['内側の管の外径',i_('D','i'),'m',LU,'30.0','mm'],Ar:['断面積',i_('A'),'m^2','m^2 cm^2 mm^2 in^2 ft^2','20.0','cm^2'],Pw:['濡れ縁の長さ',i_('P'),'m',LU,'180','mm'],Qv:['体積流量',i_('Q'),'m^3/s','L/min m^3/h m^3/s L/s mL/min gal/min ft^3/min','100','L/min'],Qm:['質量流量',i_('ṁ'),'kg/s','kg/s kg/h g/s g/min t/h lb/h','1.67','kg/s'],Lp:['管の長さ（なければ空欄）',i_('L'),'m','m cm mm in ft','','m'],TI:['乱流強度（%）',i_('I'),'1','1','5'],lt:['長さスケール',i_('ℓ'),'m',LU,'3.50','mm'],dl9:['境界層の厚さ',i_('δ','99'),'m',LU,'10.0','mm'],vr:['粘性比',i_('μ','t')+'/'+i_('μ'),'1','1','10']});
+const FLO=[['water','水（液体）'],['air','空気'],['','自分で入れる']],VU='m/s cm/s mm/s km/h ft/s'.split(' '),YT_=YO.Tu,PU2=YO.pu;
+// x（SI）を単位 u で n 桁に丸める。[コピー用の文字, 表示用HTML]
+const qf=(x,b='1',u=b,n=3)=>{const F=U.fmt(U.conv(U.value(x.toPrecision(15)),U.unit(b),U.unit(u)).y,n,{});return[U.str(F),html(F)+(u=='1'?'':` ${P(u)}`)]};
+const TBL=(h,r)=>`<p>${h}</p>`+r.map(([a,b,c])=>`<div${c?' class="on"':''}><span>${a}</span><span>${b}</span></div>`).join('')+'<br>';
+const panel=o=>{const{k,p}=o,D=()=>st[k],vv=x=>D().v[x]||=[...(o.vals?.[x]||[QT[x][4],QT[x][5]||QT[x][2]])];let tsv=null,Pr=null;
+ const sel=[...o.sel,...o.fluid?[['fl','流体の物性値',FLO]]:[]],id=x=>p+'-'+x,F=['T','Tu','p','pu'];
+ $(p+'top').innerHTML=`<h1>${o.h1}</h1><p>${o.lead}</p><div class="nprop">${sel.map(([n,l,a])=>`<div id="${id(n)}-w"><label for="${id(n)}">${l}</label><select id="${id(n)}">${a.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>`).join('')}${o.fluid?`<div class="tp ${p}au"><label for="${id('T')}">流体の温度</label><div><input id="${id('T')}" autocomplete="off" autocapitalize="off" spellcheck="false"><select id="${id('Tu')}" aria-label="温度の単位">${YT_.map(u=>`<option>${u}</option>`).join('')}</select></div></div><div class="tp ${p}au"><label for="${id('p')}">圧力（絶対圧）</label><div><input id="${id('p')}" autocomplete="off" autocapitalize="off" spellcheck="false"><select id="${id('pu')}" aria-label="圧力の単位">${PU2.map(u=>`<option>${u}</option>`).join('')}</select></div></div>`:''}</div>
+${o.fig0?`<div class="pfig" id="${p}fig0"></div>`:''}<div class="nrow" id="${p}row"></div>${o.ou?`<div style="max-width:320px" id="${p}uw"><label for="${p}u">答えの単位</label><select id="${p}u" style="font-size:16px"></select></div>`:''}
+<div class="nout" id="${p}out" aria-live="polite"></div><ul class="ninfo" id="${p}info"></ul><div class="pfig" id="${p}fig"></div><div class="ngd" id="${p}gd"></div>
+<details open class="nfd" id="${p}fd"><summary>計算式</summary><div class="nfx" id="${p}fx"></div></details><div class="row"><button class="main" id="${p}cp">結果を表でコピー</button><button id="${p}rs">例の値に戻す</button></div>`;
+ const fix=n=>{const e=st[k]=st[k]&&typeof st[k]=='object'&&!Array.isArray(st[k])?st[k]:{};for(const x in o.def)if(typeof e[x]!=typeof o.def[x]||e[x]==null)e[x]=structuredClone(o.def[x]);
+  for(const[n,,a]of sel)if(!a.some(([v])=>v==e[n]))e[n]=o.def[n];if(o.fluid){if(!YT_.includes(e.Tu))e.Tu='°C';if(!PU2.includes(e.pu))e.pu='atm'}
+  if(typeof e.v!='object'||!e.v||Array.isArray(e.v))e.v={};for(const x in e.v)if(!Object.prototype.hasOwnProperty.call(QT,x)||!Array.isArray(e.v[x])||typeof e.v[x][0]!='string'||!QT[x][3].split(' ').includes(e.v[x][1]))delete e.v[x];
+  o.fix?.(e,n);if(o.ou){const[m,a]=o.ou(e);if(!a.includes(e[m]))e[m]=a[0]}};
+ const g=x=>{const y=si(vv(x)[0],vv(x)[1],QT[x][2],o.nm?.(D())[x]||QT[x][0]);if(!(y>0&&Number.isFinite(y)))throw Error(`${o.nm?.(D())[x]||QT[x][0]}：0 より大きい値を入れてください`);return y};
+ const calc=()=>{const d=D(),I=[];tsv=null;Pr=null;delete $(p+'out').dataset.r;let r;
+  if(o.fig0)$(p+'fig0').innerHTML=o.fig0(d);
+  try{let P_={};if(o.fluid){if(d.fl){const T=si(d.T,d.Tu,'K','流体の温度'),q=si(d.p,d.pu,'Pa','圧力');pOK(q);tOK(d.fl,T,q);P_=props(d.fl,T,q)}else for(const x of o.pr)P_[x]=g(x);Pr=P_}
+   r=o.run(d,g,P_,(t,w)=>I.push([t,w]));tsv=r.tsv;$(p+'out').innerHTML=r.out;$(p+'gd').innerHTML=r.gd||'';$(p+'fx').innerHTML=r.fx.map(t=>`<div>${t}</div>`).join('');$(p+'fig').innerHTML=r.fig||'';$(p+'out').dataset.r=JSON.stringify(r.r)}
+  catch(e){$(p+'out').innerHTML='<small>計算できません</small>';$(p+'gd').innerHTML=$(p+'fig').innerHTML='';I.length=0;I.push([E(e.message),1])}
+  $(p+'info').innerHTML=I.map(([t,w])=>`<li${w?' class="w"':''}>${t}</li>`).join('');$(p+'fd').hidden=!tsv||!r.fx.length;$(p+'cp').disabled=!tsv;keep()};
+ const view=n=>{fix(n);const d=D();for(const[n,,,w]of sel){$(id(n)).value=d[n];$(id(n)+'-w').hidden=w?!w(d):false}if(o.fluid){for(const x of F)$(id(x)).value=d[x];for(const e of document.querySelectorAll('.'+p+'au'))e.hidden=!d.fl}
+  if(o.ou){const[n,a]=o.ou(d);$(p+'u').innerHTML=a.map(u=>`<option value="${E(u)}"${u==d[n]?' selected':''}>${E(O(u))}</option>`).join('')}
+  const nm=o.nm?.(d)||{},row=x=>{const one=QT[x][3]=='1';return`<div><label for="${p}v-${x}"><b>${x=='v'?i_('U'):QT[x][1]}</b> ${nm[x]||QT[x][0]}</label><input id="${p}v-${x}" data-k="${x}" value="${E(vv(x)[0])}" autocomplete="off" autocapitalize="off" spellcheck="false"${one?' style="grid-column:2/-1"':''}>${one?'':`<select id="${p}x-${x}" data-k="${x}" aria-label="${QT[x][0]}の単位">${QT[x][3].split(' ').map(u=>`<option value="${E(u)}"${u==vv(x)[1]?' selected':''}>${E(O(u))}</option>`).join('')}</select>`}</div>`};
+  $(p+'row').innerHTML=o.body?o.body(d):[...o.rows(d),...o.fluid&&!d.fl?o.pr:[]].map(row).join('')+'<p class="s" style="color:inherit">最初の値は例です。使う値に書き換えてください。</p>';calc()};
+ // 「自分で入れる」に変えたときは、それまでの物性値を出発点にする
+ for(const[n]of sel)$(id(n)).addEventListener('input',e=>{const d=D(),q=Pr;d[n]=e.target.value;if(n=='fl'&&!d.fl&&q)for(const x of o.pr)if(q[x]>0)d.v[x]=[U.str(U.fmt(U.conv(U.value(q[x].toPrecision(15)),U.unit(QT[x][2]),U.unit(vv(x)[1])).y,4,{})),vv(x)[1]];view(n)});
+ if(o.fluid)for(const x of F)$(id(x)).addEventListener('input',e=>{D()[x]=e.target.value;calc()});
+ if(o.ou)$(p+'u').addEventListener('input',e=>{D()[o.ou(D())[0]]=e.target.value;calc()});
+ $(p+'row').addEventListener('input',e=>{if(o.input)return o.input(e,D(),calc);const x=e.target.dataset.k;if(!x)return;vv(x)[e.target.tagName=='SELECT'?1:0]=e.target.value;calc()});
+ $(p+'rs').onclick=()=>{st[k]={};view()};
+ $(p+'cp').onclick=e=>tsv&&copy(e.currentTarget,[['項目','値','単位'],...tsv].map(r=>r.join('\t')).join('\n'));
+ return{view,calc,D}};
+const pipeRe=Re=>Re<2300?'層流（Re < 2300）':Re<4000?'層流から乱流への遷移域':'乱流';
+// 断面の図。文字は本文と同じ色
+const tx_=(x,y,s,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}">${s}</text>`,it_=(b,e='')=>`<tspan font-style="italic">${b}</tspan>${e?`<tspan dy="4" font-size="11">${e}</tspan>`:''}`;
+const arw=(x1,y1,x2,y2,w=1.4)=>{const l=Math.hypot(x2-x1,y2-y1),a=(x2-x1)/l,b=(y2-y1)/l,X=x2-a*7,Y=y2-b*7;return`<path d="M${x1} ${y1}L${X.toFixed(1)} ${Y.toFixed(1)}" stroke="currentColor" stroke-width="${w}" fill="none"/><path d="M${x2} ${y2}L${(X-b*3.5).toFixed(1)} ${(Y+a*3.5).toFixed(1)}L${(X+b*3.5).toFixed(1)} ${(Y-a*3.5).toFixed(1)}z" fill="currentColor"/>`},dm_=(a,b,c,d)=>arw((a+c)/2,(b+d)/2,c,d)+arw((a+c)/2,(b+d)/2,a,b);
+const svg_=(w,h,l,b)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${l}">${b}</svg>`;
+const secfig=g=>{const s='fill="currentColor" fill-opacity=".1" stroke="currentColor" stroke-width="3"';return svg_(340,120,'断面の図',g=='c'?`<circle cx="170" cy="60" r="48" ${s}/>`+dm_(124,60,216,60)+tx_(170,52,it_('D')):g=='r'?`<rect x="95" y="22" width="130" height="70" ${s}/>`+dm_(95,108,225,108)+tx_(236,112,it_('a'),'start')+dm_(244,22,244,92)+tx_(252,62,it_('b'),'start'):g=='n'?`<path fill-rule="evenodd" d="M122 60a48 48 0 1 0 96 0a48 48 0 1 0 -96 0M144 60a26 26 0 1 0 52 0a26 26 0 1 0 -52 0" ${s}/>`+dm_(145,60,195,60)+tx_(170,52,it_('D','i'))+dm_(236,12,236,108)+tx_(244,64,it_('D','o'),'start')+tx_(20,64,'色の部分を','start')+tx_(20,82,'流れる','start'):`<path d="M108 88C92 60 112 22 150 28S216 12 232 44S214 98 176 92S122 108 108 88Z" ${s}/>`+tx_(168,66,'断面積 '+it_('A'))+tx_(246,34,'壁に触れる長さ '+it_('P'),'start').replace('x="246"','x="330"').replace('"start"','"end"').replace('y="34"','y="14"'))};
+// 流量・流速・断面。A 断面積、P 濡れ縁。s は求めるもの
+const fsolve=({g,s,D,a,b,Do,Di,A,P:w,U:u,Qv,Qm,rho})=>{if(Qm!=null)Qv=Qm/rho;if(s=='d')D=Math.sqrt(4*Qv/(Math.PI*u));
+ if(g=='c'){A=Math.PI*D*D/4;w=Math.PI*D}else if(g=='r'){A=a*b;w=2*(a+b)}else if(g=='n'){if(!(Do>Di))throw Error('外側の管の内径は、内側の管の外径より大きくしてください');A=Math.PI/4*(Do-Di)*(Do+Di);w=Math.PI*(Do+Di)}else if(w*w<4*Math.PI*A*(1-1e-9))throw Error('濡れ縁の長さが短すぎます。この断面積なら、いちばん短い円でも '+(Math.sqrt(4*Math.PI*A)*1e3).toPrecision(4)+' mm です');
+ if(s=='q')Qv=u*A;else u=Qv/A;return{A,P:w,Dh:4*A/w,U:u,Qv,Qm:Qv*rho,D}};
+const FU={u:['uu',VU],q:d=>d.f=='v'?['uv',QT.Qv[3].split(' ')]:['um',QT.Qm[3].split(' ')],d:['ud',LU.split(' ')]};
+const pfr=panel({k:'fr',p:'fr',h1:'流量と流速の換算',lead:'管やダクトの流量と平均流速を、断面の形から換算します。水力直径とレイノルズ数も出ます。',fluid:1,pr:['rho','mu'],
+ def:{g:'c',s:'u',f:'v',fl:'water',T:'20',Tu:'°C',p:'1',pu:'atm',uu:'m/s',uv:'L/min',um:'kg/s',ud:'mm',v:{}},
+ sel:[['g','断面の形',[['c','円管'],['r','長方形'],['n','二重管のすき間'],['a','その他（面積を入れる）']]],['s','求めるもの',[['u','流速'],['q','流量'],['d','円管の内径']]],['f','流量の種類',[['v','体積流量'],['m','質量流量']]]],
+ fix:(e,n)=>{if(e.s=='d'&&e.g!='c')n=='g'?e.s='u':e.g='c'},ou:d=>typeof FU[d.s]=='function'?FU[d.s](d):FU[d.s],nm:()=>({v:'平均流速',D:'内径'}),vals:{v:['1.00','m/s'],D:['50.0','mm']},fig0:d=>secfig(d.g),
+ rows:d=>[...d.s=='d'?[]:{c:['D'],r:['ra','rb'],n:['Do','Di'],a:['Ar','Pw']}[d.g],...d.s!='q'?[d.f=='v'?'Qv':'Qm']:[],...d.s!='u'?['v']:[]],
+ run:(d,g,P_,I)=>{const a={g:d.g,s:d.s,rho:P_.rho};if(d.s!='d')for(const[x,y]of{c:[['D','D']],r:[['a','ra'],['b','rb']],n:[['Do','Do'],['Di','Di']],a:[['A','Ar'],['P','Pw']]}[d.g])a[x]=g(y);if(d.s!='q')a[d.f=='v'?'Qv':'Qm']=g(d.f=='v'?'Qv':'Qm');if(d.s!='u')a.U=g('v');
+  const z=fsolve(a),Re=P_.rho*z.U*z.Dh/P_.mu;if(!Object.values(z).every(x=>x==null||x>0&&Number.isFinite(x)))throw Error('この値の組み合わせでは計算できません');
+  const m=d.s=='u'?[i_('U'),qf(z.U,'m/s',d.uu)]:d.s=='d'?[i_('D'),qf(z.D,'m',d.ud)]:d.f=='v'?[i_('Q'),qf(z.Qv,'m^3/s',d.uv)]:[i_('ṁ'),qf(z.Qm,'kg/s',d.um)];
+  I(`${i_('Re')} = ${g4(Re,3)}：${pipeRe(Re)}`,Re>=2300&&Re<4000);if(P_.a&&z.U/P_.a>.3)I(`流速が音速の ${(z.U/P_.a).toFixed(2)} 倍です。場所によって密度が変わるので、体積流量は一定になりません。質量流量で考えてください。`,1);
+  if(d.fl!='water')I('流量計の NL/min や Sm³/h は、標準状態に直した流量です。この温度と圧力での流量とは違うので、そのまま入れず、質量流量に直してから入れてください。');
+  const R=[['平均流速',z.U,'m/s'],['体積流量',z.Qv,'m^3/s'],['体積流量',z.Qv,'m^3/s','L/min'],['質量流量',z.Qm,'kg/s'],['断面積',z.A,'m^2','mm^2'],['水力直径',z.Dh,'m','mm'],['レイノルズ数',Re]];
+  const flw=d.f=='m'&&d.s!='q';
+  return{out:`${m[0]} = ${m[1][1].replace(/ ([^ ]+)$/,' <small>$1</small>')}`,r:[z.U,z.Qv,z.Qm,z.A,z.Dh,Re,z.D],gd:TBL('換算の一覧',R.map(([n,x,b,u])=>[n,qf(x,b,u,4)[1]])),tsv:[...R.map(([n,x,b='1',u=b])=>[n,qf(x,b,u,6)[0],u=='1'?'':O(u)]),['密度',qf(P_.rho,'1','1',6)[0],'kg/m³'],['粘度',qf(P_.mu,'1','1',6)[0],'Pa·s']],
+   fx:[...d.s=='d'?[`${i_('D')} = √(4 ${i_('Q')} / (π ${i_('U')})) = ${g4(z.D)} m`]:[],...flw?[`${i_('Q')} = ${i_('ṁ')} / ${i_('ρ')} = ${g4(z.Qm)} ÷ ${g4(P_.rho)} = ${g4(z.Qv)} m<sup>3</sup>/s`]:[],`断面積：${i_('A')} = ${{c:`π ${i_('D')}<sup>2</sup> / 4 = `,r:`${i_('a')} ${i_('b')} = `,n:`π (${i_('D','o')}<sup>2</sup> − ${i_('D','i')}<sup>2</sup>) / 4 = `,a:''}[d.g]}${g4(z.A)} m<sup>2</sup>`,`濡れ縁：${i_('P')} = ${{c:`π ${i_('D')} = `,r:`2 (${i_('a')} + ${i_('b')}) = `,n:`π (${i_('D','o')} + ${i_('D','i')}) = `,a:''}[d.g]}${g4(z.P)} m`,d.s=='q'?`${i_('Q')} = ${i_('U')} ${i_('A')} = ${g4(z.U)} × ${g4(z.A)} = ${g4(z.Qv)} m<sup>3</sup>/s`:`${i_('U')} = ${i_('Q')} / ${i_('A')} = ${g4(z.Qv)} ÷ ${g4(z.A)} = ${g4(z.U)} m/s`,...d.s=='q'?[`${i_('ṁ')} = ${i_('ρ')} ${i_('Q')} = ${g4(z.Qm)} kg/s`]:[],`水力直径：${i_('D','h')} = 4 ${i_('A')} / ${i_('P')} = ${g4(z.Dh)} m（出典：${link('adh')}）`,`${i_('Re')} = ${FR(`${i_('ρ')} ${i_('U')} ${i_('D','h')}`,i_('μ'))} = ${g4(Re)}`]}}});
+// 助走区間。返り値は D の何倍か
+const esolve=(Re,Pr)=>{const lam=(.619**1.6+(.0567*Re)**1.6)**.625,tur=4.4*Re**(1/6),t=Re>=2300;return{lam,tur,t,h:t?tur:lam,th:t?10:.05*Re*Pr}};
+const enfig=(t,rest)=>{const y=[-3,-2,-1,0,1,2,3],pr=(x,k)=>{const f=i=>k==0?1:t?(1-Math.abs(i)/3.7)**(1/7*k):1-k*(i/3.7)**2;return`<path d="M${x} 38V104" stroke="currentColor" stroke-width="1"/>`+y.map(i=>arw(x,71+i*9,x+10+26*f(i)*(t?1:k==0?.7:1),71+i*9,1.4)).join('')};
+ return svg_(340,150,'入口では一様だった速度分布が、助走区間を過ぎると変わらなくなる',`<path d="M20 34H330M20 108H330" stroke="currentColor" stroke-width="5"/><path d="M20 38C90 42 150 60 200 71C150 82 90 100 20 104" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4"/>`+pr(24,0)+pr(104,.5)+pr(216,1)+pr(284,1)+dm_(20,124,200,124)+tx_(110,142,'助走区間')+dm_(200,124,330,124)+tx_(265,142,'発達した流れ')+tx_(20,22,'入口','start')+tx_(200,22,t?'乱流：中央が平らな分布':'層流：放物線の分布'))};
+const pen=panel({k:'en',p:'en',h1:'助走区間の長さ',lead:'管に入った流れの速度と温度の分布が、変わらなくなるまでの長さを見積もります。',fluid:1,pr:['rho','mu','cp','k'],
+ def:{fl:'water',T:'20',Tu:'°C',p:'1',pu:'atm',u:'m',v:{}},sel:[],ou:()=>['u',['m','cm','mm','in','ft']],nm:()=>({v:'平均流速',D:'内径（または水力直径）'}),vals:{v:['0.0200','m/s'],D:['20.0','mm']},rows:()=>['D','v','Lp'],
+ run:(d,g,P_,I)=>{const D=g('D'),u=g('v'),Re=P_.rho*u*D/P_.mu,Pr=P_.mu*P_.cp/P_.k,z=esolve(Re,Pr),h=z.h*D,th=z.th*D,q=x=>qf(x,'m',d.u),L=st.en.v.Lp?.[0]?.trim()?g('Lp'):null;if(!(h>0&&Number.isFinite(h)&&th>0&&Number.isFinite(th)))throw Error('この値の組み合わせでは計算できません');
+  I(`${i_('Re')} = ${g4(Re,3)}：${pipeRe(Re)}`);if(z.t&&Re<4000)I(`遷移域なので、乱流の式の値は目安です。層流のままなら ${q(z.lam*D)[1]} まで長くなります。`,1);
+  if(L!=null)for(const[n,x]of[['速度',h],['温度',th]])L>x?I(`${n}の分布は、管の長さ ${qf(L,'m',st.en.v.Lp[1])[1]} のうち、最後の ${q(L-x)[1]} で発達した状態になります。`):I(`${n}の分布は、この管の長さでは発達しきりません（必要な長さの ${(L/x*100).toPrecision(2)} %）。`,1);
+  if(!z.t&&Re*Pr<10)I('流れがとても遅く、流れと同じ向きの熱伝導も効きます。温度の助走区間は、この値より長くなると考えてください。',1);
+  const R=[['速度の助走区間',h,'m',d.u],['内径の何倍か（速度）',z.h],['温度の助走区間',th,'m',d.u],['内径の何倍か（温度）',z.th],['レイノルズ数',Re],['プラントル数',Pr]],F6=.06*Re*D;
+  return{out:`<small>速度</small> ${q(h)[1].replace(/ ([^ ]+)$/,' <small>$1</small>')}<br><small>温度</small> ${z.t?'<small>約</small> ':''}${q(th)[1].replace(/ ([^ ]+)$/,' <small>$1</small>')}`,r:[h,th,Re,Pr],fig:enfig(z.t),gd:TBL('計算の内訳',[...R.map(([n,x,b,w])=>[n,qf(x,b,w)[1]]),...z.t?[]:[['簡易式 0.06 Re だと（速度）',q(F6)[1]]]]),tsv:R.map(([n,x,b='1',w=b])=>[n,qf(x,b,w)[0],w=='1'?'':w]),
+   fx:[`${i_('Re')} = ${FR(`${i_('ρ')} ${i_('U')} ${i_('D')}`,i_('μ'))} = ${g4(Re)}、${i_('Pr')} = ${g4(Pr)}`,z.t?`速度（乱流）：${i_('L','h')}/${i_('D')} = 4.4 ${sp(i_('Re'),'1/6')} = ${g4(z.h)}（出典：${link('pue')}）`:`速度（層流）：${i_('L','h')}/${i_('D')} = [0.619<sup>1.6</sup> + (0.0567 ${i_('Re')})<sup>1.6</sup>]<sup>1/1.6</sup> = ${g4(z.h)}（Durst らの式。出典：${link('dur')}）`,z.t?`温度（乱流）：${i_('L','t')}/${i_('D')} ≈ 10（出典：${link('fth')}）`:`温度（層流）：${i_('L','t')}/${i_('D')} = 0.05 ${i_('Re')} ${i_('Pr')} = ${g4(z.th)}（出典：${link('fth')}）`]}}});
+// 乱流の入口条件。Cμ = 0.09。入力は SI、I は割合
+const CM=.09,isolve=({m,U:u,D,l,dl,vr,I,rho,mu})=>{const Re=D?rho*u*D/mu:null;if(m=='a')I=.16*Re**-.125;const k=1.5*(u*I)**2;if(m=='a'||m=='h')l=.07*D;else if(m=='b')l=.4*dl;let e,w;if(m=='v'){e=rho*CM*k*k/mu/vr;w=rho*k/mu/vr;l=CM**.75*k**1.5/e}else{e=CM**.75*k**1.5/l;w=Math.sqrt(k)/(CM**.25*l);vr=rho*CM*k*k/(mu*e)}return{I,k,e,w,l,vr,Re}};
+const pti=panel({k:'ti',p:'ti',h1:'乱流の入口条件',lead:'CFD の入口に入れる k、ε、ω を、乱れの強さと渦の大きさから見積もります。',fluid:1,pr:['rho','mu'],
+ def:{m:'a',fl:'water',T:'20',Tu:'°C',p:'1',pu:'atm',v:{}},sel:[['m','入口の種類',[['a','発達した管内流（I は自動）'],['h','管・ダクト（I を入れる）'],['l','長さスケールを入れる'],['b','壁ぎわに乱流境界層がある'],['v','外部流れ（粘性比）']]]],
+ nm:d=>({v:'平均流速',D:'内径（または水力直径）'}),vals:{v:['1.00','m/s'],D:['50.0','mm']},rows:d=>({a:['v','D'],h:['v','D','TI'],l:['v','lt','TI'],b:['v','dl9','TI'],v:['v','vr','TI']})[d.m],
+ run:(d,g,P_,I)=>{const a={m:d.m,U:g('v'),rho:P_.rho,mu:P_.mu};if(d.m!='a')a.I=g('TI')/100;if('ah'.includes(d.m))a.D=g('D');if(d.m=='l')a.l=g('lt');if(d.m=='b')a.dl=g('dl9');if(d.m=='v')a.vr=g('vr');const z=isolve(a);if(![z.k,z.e,z.w,z.l,z.vr].every(x=>x>0&&Number.isFinite(x)))throw Error('この値の組み合わせでは計算できません');
+  if(z.Re&&z.Re<4000)I(`${i_('Re')} = ${g4(z.Re,3)} です。${z.Re<2300?'管の中なら層流の範囲なので、乱流モデルが要るか確かめてください。':'層流から乱流への遷移域なので、値は目安です。'}`,1);
+  if(z.I>.3)I('乱流強度が 30 % を超えています。% の値で入れているか確かめてください（5 % なら 5）。',1);else if(z.I>.1)I('乱流強度が 10 % を超えています。かなり乱れた流れです。');if(d.m!='a'&&z.I<.0005)I('乱流強度が 0.05 % より小さく、低乱流の風洞よりも静かな流れです。% の値で入れているか確かめてください（5 % なら 5）。',1);
+  if(d.m=='v'&&(z.vr>10*(1+1e-9)||z.vr<1))I('外部流れの粘性比は、ふつう 1〜10 にします。',1);if(d.m!='v'&&z.vr<1)I('渦粘性が、もとの粘度より小さくなりました。乱れがほとんど効かない条件です。長さスケールと乱流強度を確かめてください。',1);
+  const pc=qf(z.I*100)[1],K=[['a','h'].includes(d.m)?['Intensity and Hydraulic Diameter',`${i_('I')} = ${pc} %、水力直径 = ${qf(a.D||1,'m',(st.ti.v.D||['','mm'])[1])[1]}`]:d.m=='v'?['Intensity and Viscosity Ratio',`${i_('I')} = ${pc} %、粘性比 = ${g4(z.vr,3)}`]:['K and Epsilon / K and Omega','上の値を直接入れる'],['K and Epsilon',`<span style="white-space:nowrap">${i_('k')} = ${g4(z.k,3)}</span><br><span style="white-space:nowrap">${i_('ε')} = ${g4(z.e,3)}</span>`],['K and Omega',`<span style="white-space:nowrap">${i_('k')} = ${g4(z.k,3)}</span><br><span style="white-space:nowrap">${i_('ω')} = ${g4(z.w,3)}</span>`]].slice('lb'.includes(d.m)?1:0);
+  const li=(s,x,u)=>`${i_(s)} = ${html(U.fmt(U.value(x.toPrecision(15)).x,3,{}))} <small>${P(u)}</small>`;
+  return{out:`${li('k',z.k,'m^2/s^2')}<br>${li('ε',z.e,'m^2/s^3')}<br>${li('ω',z.w,'s^-1')}`,r:[z.k,z.e,z.w,z.I,z.l,z.vr],
+   gd:TBL('Fluent に入れる値（どれか1つの方法で）',K)+TBL('計算の内訳',[['乱流強度 '+i_('I'),pc+' %'],['長さスケール '+i_('ℓ')+(d.m=='v'?'（逆算）':''),qf(z.l,'m','mm')[1]],['粘性比 '+i_('μ','t')+'/'+i_('μ'),g4(z.vr,3)],...z.Re?[['レイノルズ数',g4(z.Re,3)]]:[]]),
+   tsv:[['乱流エネルギー k',qf(z.k)[0],'m²/s²'],['散逸率 ε',qf(z.e)[0],'m²/s³'],['比散逸率 ω',qf(z.w)[0],'1/s'],['乱流強度 I',qf(z.I*100)[0],'%'],['長さスケール ℓ',qf(z.l,'m','mm')[0],'mm'],['粘性比',qf(z.vr)[0],''],['流速',qf(a.U,'1','1',6)[0],'m/s']],
+   fx:[...d.m=='a'?[`${i_('Re')} = ${g4(z.Re)}、${i_('I')} = 0.16 ${sp(i_('Re'),'−1/8')} = ${g4(z.I)}`]:[],`${i_('k')} = 1.5 (${i_('U')} ${i_('I')})<sup>2</sup> = 1.5 × (${g4(a.U)} × ${g4(z.I)})<sup>2</sup> = ${g4(z.k)} m<sup>2</sup>/s<sup>2</sup>`,...d.m=='v'?[`${i_('ε')} = ${i_('ρ')} ${i_('C','μ')} ${i_('k')}<sup>2</sup> / ${i_('μ')} ÷ 粘性比 = ${g4(z.e)} m<sup>2</sup>/s<sup>3</sup>`,`${i_('ω')} = ${i_('ρ')} ${i_('k')} / ${i_('μ')} ÷ 粘性比 = ${g4(z.w)} s<sup>−1</sup>`]:[...d.m=='l'?[]:[`${i_('ℓ')} = ${d.m=='b'?`0.4 ${i_('δ','99')}`:`0.07 ${i_('D')}`} = ${g4(z.l)} m`],`${i_('ε')} = ${sp(i_('C','μ'),'3/4')} ${sp(i_('k'),'3/2')} / ${i_('ℓ')} = ${g4(z.e)} m<sup>2</sup>/s<sup>3</sup>`,`${i_('ω')} = √${i_('k')} / (${sp(i_('C','μ'),'1/4')} ${i_('ℓ')}) = ${g4(z.w)} s<sup>−1</sup>`],`${i_('C','μ')} = 0.09（出典：${link('ftb')}）`]}}});
+// ---- メッシュ収束（GCI） ----
+// 3つの結果から次数 p を求める。Celik ほか (2008) の式(3)：p ln r21 = |ln|ε32/ε21| + q(p)|、q = ln[(r21^p − s)/(r32^p − s)]、s は ε32/ε21 の符号
+// 絶対値の中が正なら収束（s = −1 なら振動しながら収束）。負なら差が縮んでいないので div とし、手順どおりの値は参考用に返す
+const gord=(h,f)=>{const a=f[1]-f[0],b=f[2]-f[1],A=Math.log(h[1]/h[0]),B=Math.log(h[2]/h[1]);if(!a)return{t:b?'flat':'same'};if(!b)return{t:'div'};const s=Math.sign(b/a),K=Math.log(Math.abs(b/a));
+ // ln(e^x − s)。x が大きくても桁あふれしない形
+ const l=x=>x+Math.log1p(-s*Math.exp(-x)),q=p=>l(A*p)-l(B*p),q0=s>0?Math.log(A/B):0,cv=K+q0>1e-9,F=p=>cv?A*p-K-q(p):A*p+K+q(p);
+ let lo=1e-9,hi=1;while(!(F(hi)>0)){hi*=2;if(hi>1e3)return{t:cv?'flat':'div'}}for(let i=0;i<200&&hi-lo>1e-15*hi;i++){const m=(lo+hi)/2;F(m)>0?hi=m:lo=m}return{t:cv?s>0?'ok':'osc':'div',p:(lo+hi)/2,s}};
+// M は [細かさ h, 結果 f] の並び。細かい順に直してから計算する
+const gsolve=(M,po='a')=>{M=M.map(([h,f],i)=>({h,f,i})).sort((a,b)=>a.h-b.h);const n=M.length,h=M.map(x=>x.h),f=M.map(x=>x.f),r=h.slice(1).map((x,i)=>x/h[i]);
+ const T=[];for(let i=0;i+2<n;i++)T.push(gord(h.slice(i,i+3),f.slice(i,i+3)));let t='ok',p,Fs=1.25;if(po!='a'){p=+po;Fs=3}else if(n<3){p=1;Fs=3}else{t=T[0].t;p=T[0].p}
+ const ext=(i,p)=>f[i]+(f[i]-f[i+1])/(r[i]**p-1);T.forEach((x,i)=>{if(x.p>1e-6)x.f0=ext(i,x.p)});
+ const z={M,n,h,f,r,T,t,p,Fs,s:T[0]?.s};if(t=='ok'||t=='osc'){z.f0=ext(0,p);z.C=(f[1]-f[0])/(h[1]**p-h[0]**p);z.band=r.map((q,i)=>Fs*Math.abs(f[i+1]-f[i])/(q**p-1));z.gci=z.band.map((b,i)=>f[i]?b/Math.abs(f[i]):null)}
+ if(t=='div'&&T[0].f0!=null)z.ref=[p,f[0]?1.25*Math.abs((f[1]-f[0])/f[0])/(r[0]**p-1):null];if(t=='flat')z.half=(Math.max(...f.slice(0,3))-Math.min(...f.slice(0,3)))/2;return z};
+const gchart=z=>{const W=340,H=210,L=16,B=172,T=22,x1=W-24,hm=z.h.at(-1)*1.06,X=h=>L+(x1-L)*h/hm,ys=[...z.f,...z.f0!=null?[z.f0]:[]];let a=Math.min(...ys),b=Math.max(...ys);if(a==b){a-=1;b+=1}const pd=(b-a)*.12;a-=pd;b+=pd;const Y=f=>B-(B-T)*(f-a)/(b-a);let s=`<path d="M${L} ${T-8}V${B}H${x1}" fill="none" stroke="currentColor" stroke-width="1.2"/>`;
+ if(z.f0!=null)s+=`<path d="M${L} ${Y(z.f0).toFixed(1)}H${x1}" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 4"/>`+tx_(x1,Y(z.f0)+(Y(z.f0)>B-24?-6:16),'推定値','end');if(z.t=='ok'){const q=[];for(let i=0;i<=60;i++){const h=hm*i/60;q.push(X(h).toFixed(1)+' '+Math.max(T-8,Math.min(B,Y(z.f0+z.C*h**z.p))).toFixed(1))}s+=`<path d="M${q.join('L')}" fill="none" stroke="currentColor" stroke-width="2.2"/>`}else s+=`<path d="M${z.h.map((h,i)=>X(h).toFixed(1)+' '+Y(z.f[i]).toFixed(1)).join('L')}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 4"/>`;
+ s+=z.h.map((h,i)=>`<circle cx="${X(h).toFixed(1)}" cy="${Y(z.f[i]).toFixed(1)}" r="5" fill="currentColor"/>`+tx_(X(h).toFixed(1),B+17,i+1)).join('');
+ return svg_(W,H,'要素の幅と結果のグラフ',s+tx_(L+4,T-9,'結果','start')+tx_(L,B+17,'0')+tx_((L+x1)/2,H-4,'要素の幅（番号はメッシュ、左ほど細かい）'))};
+const MEX=[['1150000','101.1'],['340000','102.3'],['100000','105.2']],nmx=8;
+const mnum=s=>String(s).normalize('NFKC').replace(/[,\s]/g,'');
+const pmc=panel({k:'mc',p:'mc',h1:'メッシュ収束の確認（GCI）',lead:'細かさの違うメッシュの結果から、メッシュによる誤差を見積もります。流体、伝熱、構造のどれにも使えます。',
+ def:{dm:'3',po:'a',ut:'',m:MEX,v:{}},sel:[['dm','細かさの入れ方',[['3','3D の要素数'],['2','2D の要素数'],['h','要素の幅']]],['po','収束の次数 p',[['a','結果から求める'],['1','1 に固定'],['2','2 に固定']]]],
+ fix:e=>{if(!Array.isArray(e.m)||e.m.length<2||e.m.length>nmx||!e.m.every(x=>Array.isArray(x)&&x.length==2&&x.every(y=>typeof y=='string')))e.m=structuredClone(MEX)},rows:()=>[],
+ body:d=>`<div class="mh"><span></span><span>${d.dm=='h'?'要素の幅':'要素数'}</span><span>結果の値</span><span></span></div>`+d.m.map((x,i)=>`<div class="mr"><b>${i+1}</b>${[0,1].map(j=>`<input id="mcm-${i}-${j}" data-i="${i}" data-j="${j}" value="${E(x[j])}" aria-label="メッシュ${i+1}の${j?'結果の値':d.dm=='h'?'要素の幅':'要素数'}" inputmode="${j?'text':'decimal'}" autocomplete="off" autocapitalize="off" spellcheck="false">`).join('')}<button data-del="${i}" aria-label="メッシュ${i+1}を消す"${d.m.length<3?' disabled':''}>×</button></div>`).join('')+`<div class="ma"><button data-add="1"${d.m.length>=nmx?' disabled':''}>＋ メッシュを追加</button><div><label for="mcut">結果の単位（任意）</label><input id="mcut" value="${E(d.ut)}" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false"></div></div><p class="s" style="color:inherit">最初の値は例です。3つ以上入れてください。順番は自由です。Excel の2列を、まとめて貼り付けることもできます。</p>`,
+ input:(e,d,calc)=>{const t=e.target;if(t.id=='mcut')d.ut=t.value;else if(t.dataset.i)d.m[t.dataset.i][t.dataset.j]=t.value;calc()},
+ run:(d,g,P_,I)=>{const hn=d.dm=='h'?'要素の幅':'要素数',M=d.m.map(([a,b],i)=>{if(!a.trim()&&!b.trim())return null;const x=si(mnum(a),'1','1',`メッシュ${i+1}の${hn}`),y=si(mnum(b),'1','1',`メッシュ${i+1}の結果`);if(!(x>0&&Number.isFinite(x)))throw Error(`メッシュ${i+1}の${hn}：0 より大きい値を入れてください`);if(!Number.isFinite(y))throw Error(`メッシュ${i+1}の結果：数値が大きすぎます`);return[d.dm=='h'?x:x**(-1/+d.dm),y,x]}).filter(Boolean);
+  if(M.length<2)throw Error('メッシュを2つ以上入れてください');if(new Set(M.map(x=>x[0])).size<M.length)throw Error(`${hn}が同じメッシュがあります`);
+  const z=gsolve(M,d.po),ut=d.ut.trim()?' '+E(d.ut.trim()):'',N=z.M.map(x=>M[x.i][2]),ab=(x,n=3)=>html(U.fmt(U.value(x.toPrecision(15)).x,n,{})),f_=x=>html(U.fmt(U.value(x.toPrecision(15)).x,6,{trim:1})),pc=x=>x==null?'—':ab(x*100)+' %',ok=z.t=='ok'||z.t=='osc';
+  if(z.r.some(x=>x<1.3*(1-1e-3)))I(`隣どうしのメッシュで、要素の幅の比が 1.3 より小さいところがあります（最小 ${Math.min(...z.r).toFixed(2)}）。計算の揺らぎに埋もれやすいので、もっと差をつけてください。`,1);
+  if(ok){I(`いちばん細かいメッシュの結果：${f_(z.f[0])} ± ${ab(z.band[0],2)}${ut}`);
+   if(z.t=='osc')I('結果が上がったり下がったりしながら収束しています。Celik らの振動用の式で計算しましたが、値は不安定になりやすいので、もう1段細かいメッシュでも確かめてください。',1);
+   if(d.po!='a')I(`次数を ${d.po} に固定しているので、安全率は 3 を使っています。`);else if(z.n<3)I('メッシュが2つでは次数を求められません。安全側に次数 1、安全率 3 で計算した参考値です。3つ以上にすると、結果から次数を求められます。',1);
+   if(d.po=='a'&&z.n>2){if(z.p>3)I(`次数が ${z.p.toFixed(1)} と大きく、誤差を小さく見積もりすぎているおそれがあります。細かい側の差がたまたま小さいだけかもしれないので、次数を 1 か 2 に固定した値とも比べてください。`,1);if(z.p<1)I(`次数が ${z.p.toFixed(2)} と 1 より小さく、収束が遅いです。メッシュがまだ粗いか、角の応力のような特異点を見ている可能性があります。`,1)}
+   if(d.po=='a'&&z.n==3)I('3つでは式が必ずぴったり合うので、次数が信用できるかまでは確かめられません。大事な計算では4つにしてください。');
+   if(d.po=='a'&&z.n>3){const b=z.T[1];if(b.t!='ok'&&b.t!='osc')I('1段粗い3つでは次数を求められませんでした。粗いメッシュは、まだ収束の途中です。',1);else{const df=Math.abs(b.f0-z.f0),s=`細かい3つと1段粗い3つで、次数は ${z.p.toFixed(2)} と ${b.p.toFixed(2)}、推定値は ${f_(z.f0)} と ${f_(b.f0)} です。`;df<=z.band[0]?I(s+'推定値の差は GCI の幅に収まっています。'):I(s+'推定値の差が GCI の幅より大きいので、もう1段細かいメッシュで確かめてください。',1)}}}
+  else if(z.t=='div')I((z.s<0?'結果が上がったり下がったりしていて、その幅が小さくなっていません。反復計算の収束と、メッシュの作り方がそろっているかを確かめてください。':'メッシュを細かくしても、差が小さくなっていません。メッシュが粗すぎるか、角の応力のような特異点を見ている可能性があります。もっと細かいメッシュを足すか、見る場所を変えてください。')+(z.ref?.[1]!=null?`Celik らの手順どおりに計算すると、次数 ${z.ref[0].toFixed(2)}、GCI ${pc(z.ref[1])} になりますが、収束しているとは言えないので、誤差の見積もりには使わないでください。`:''),1);
+  else if(z.t=='same')I('細かい3つの結果が同じ値です。入力の桁数を増やすと、次数を求められます。',1);else I(`細かい2つの差が、粗い側に比べて小さすぎるので、次数を求められません。入力の桁数を増やすか、次数を固定してください。細かい3つの値の幅は ± ${ab(z.half,2)}${ut} です。`,1);
+  if(z.f[0]==0&&ok)I('結果が 0 なので、% では表せません。± の値で判断してください。');
+  const th=['','要素の細かさ',''],row=z.M.map((x,i)=>`<tr><th scope="row">${i+1}</th><td>${ab(N[i],d.dm=='h'?4:Math.max(1,Math.min(9,String(Math.round(N[i])).length)))}</td><td>${f_(z.f[i])}</td>${ok?`<td>${z.f0?pc((z.f[i]-z.f0)/Math.abs(z.f0)):'—'}</td><td>${i<z.n-1?pc(z.gci[i]):'—'}</td>`:''}</tr>`).join('');
+  return{out:ok?`GCI = ${z.gci[0]==null?'—':pc(z.gci[0]).replace(/ %$/,' <small>%</small>')}`:`<small>${{div:'収束していません',same:'差がありません',flat:'次数を求められません'}[z.t]}</small>`,r:[z.t,z.p??null,z.f0??null,z.gci||null,z.band||null,z.T.map(x=>[x.t,x.p??null,x.f0??null])],fig:gchart(z),
+   gd:(ok?TBL('見積もりの結果',[['メッシュを限りなく細かくしたときの推定値',f_(z.f0)+ut],['収束の次数 '+i_('p')+(d.po!='a'||z.n<3?'（仮定）':''),z.p.toFixed(2)],['安全率 '+i_('F','s'),z.Fs]]):'')+`<p>メッシュごとの値（細かい順）</p><table class="mt"><tr><th></th><th>${hn}</th><th>結果</th>${ok?'<th>推定値とのズレ</th><th>GCI</th>':''}</tr>${row}</table><br>`,
+   tsv:[...ok?[['GCI',z.gci[0]==null?'':qf(z.gci[0]*100)[0],'%'],['推定値',U.str(U.fmt(U.value(z.f0.toPrecision(15)).x,6,{})),d.ut.trim()],['収束の次数 p',z.p.toFixed(3),''],['安全率',z.Fs,'']]:[['判定',{div:'収束していない',same:'差がない',flat:'次数を求められない'}[z.t],'']],['メッシュ',hn,'結果',...ok?['推定値とのズレ（%）','GCI（%）']:[]],...z.M.map((x,i)=>[i+1,N[i],z.f[i],...ok?[z.f0?((z.f[i]-z.f0)/Math.abs(z.f0)*100).toPrecision(4):'',i<z.n-1&&z.gci[i]!=null?(z.gci[i]*100).toPrecision(4):'']:[]])],
+   fx:ok?[`細かさの比：${i_('r')} = ${i_('h','2')}/${i_('h','1')} = ${d.dm=='h'?'':`(${i_('N','1')}/${i_('N','2')})<sup>1/${d.dm}</sup> = `}${g4(z.r[0])}${z.n>2?`、${i_('h','3')}/${i_('h','2')} = ${g4(z.r[1])}`:''}`,...d.po=='a'&&z.n>2?[`次数：${i_('p')} = ${FR(`| ln|${i_('ε','32')}/${i_('ε','21')}| + ${i_('q')}(${i_('p')}) |`,`ln ${i_('r','21')}`)}、${i_('q')}(${i_('p')}) = ln ${FR(`${sp(i_('r','21'),i_('p'))} − ${i_('s')}`,`${sp(i_('r','32'),i_('p'))} − ${i_('s')}`)}`,`${i_('ε','32')} = ${i_('f','3')} − ${i_('f','2')}、${i_('ε','21')} = ${i_('f','2')} − ${i_('f','1')}、${i_('s')} は ${i_('ε','32')}/${i_('ε','21')} の符号（いまは ${z.t=='osc'?'−1、振動':'+1'}）。両辺が合う ${i_('p')} を探して ${i_('p')} = ${g4(z.p)}`]:[],`推定値：${i_('f','0')} = ${i_('f','1')} + ${FR(`${i_('f','1')} − ${i_('f','2')}`,`${sp(i_('r'),i_('p'))} − 1`)} = ${f_(z.f0)}${ut}`,...z.gci[0]==null?[]:[`GCI = ${i_('F','s')} ${FR(`|(${i_('f','2')} − ${i_('f','1')}) / ${i_('f','1')}|`,`${sp(i_('r'),i_('p'))} − 1`)} = ${z.Fs} × ${FR(g4(Math.abs((z.f[1]-z.f[0])/z.f[0])),g4(z.r[0]**z.p-1))} = ${pc(z.gci[0])}`],`出典：${link('gcr')}、${link('gcc')}、${link('gcn')}`]:[]}}});
+$('mcrow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=pmc.D().m;if(b.dataset.add&&m.length<nmx){m.push(['','']);pmc.view();$(`mcm-${m.length-1}-0`).focus()}else if(b.dataset.del&&m.length>2){m.splice(b.dataset.del,1);pmc.view()}});
+// Excel などから複数のセルを貼り付けたときは、その場所から下と右へ入れる。数字のない見出しの行は飛ばす
+$('mcrow').addEventListener('paste',e=>{const t=e.target,s=e.clipboardData?.getData('text')?.replace(/\r/g,'').replace(/\n+$/,'');if(t.dataset.i==null||!s||!/[\t\n]/.test(s))return;e.preventDefault();const m=pmc.D().m,j=+t.dataset.j;let i=+t.dataset.i;for(const l of s.split('\n')){const c=l.split('\t').slice(0,2-j);if(!c.some(x=>/\d/.test(x)))continue;if(i>=nmx)break;m[i]||=['',''];c.forEach((x,q)=>m[i][j+q]=x.trim());i++}pmc.view()});
+// 新しい4つの自己検証：期待値は Python（mpmath）で計算
+const FRT=[["c", {"D": 0.05}, 0.002, 1.0185916357881302, 0.05], ["r", {"a": 0.1, "b": 0.05}, 0.01, 1.9999999999999998, 0.06666666666666667], ["n", {"Do": 0.05, "Di": 0.03}, 0.0005, 0.39788735772973827, 0.020000000000000004]],TIT=[[{"m": "a", "U": 1, "D": 0.05, "rho": 998.2, "mu": 0.001002}, [0.0025704032536758735, 0.006118088165562395, 26.44672865937393]], [{"m": "h", "U": 10, "D": 0.1, "I": 0.05, "rho": 1.2, "mu": 1.8e-05}, [0.37500000000000006, 5.390521017186994, 159.71914124998497]], [{"m": "l", "U": 5, "l": 0.01, "I": 0.1, "rho": 1.2, "mu": 1.8e-05}, [0.37500000000000006, 3.7733647120308955, 111.80339887498948]], [{"m": "b", "U": 20, "dl": 0.02, "I": 0.03, "rho": 1.2, "mu": 1.8e-05}, [0.5399999999999999, 8.150467777986732, 167.7050983124842]], [{"m": "v", "U": 30, "vr": 5, "I": 0.005, "rho": 1.2, "mu": 1.8e-05}, [0.03375, 1.366875, 450.0]]],MCT=[[[[1, 0.9705], [2, 0.96854], [4, 0.96178]], 1.78616959216692, 0.9713003333333334, 0.001030826034690117], [[[0.0004097233892420014, 174.29], [0.0005706139900145506, 165.15], [0.0008796330232820992, 136.15]], 2.2790240062006797, 182.39742294945214, 0.05814607084064012], [[[0.5, -3.1], [0.7, -2.9], [1.1, -2.2]], 2.3755911257130924, -3.2633948086150877, 0.0658850034738256], [[[0.007453559924999299, 6.0042], [0.014907119849998597, 5.9624], [0.031943828249996996, 6.0909]], 1.507691655935596, 6.026873682714785, 0.004720379633170305]],ENT=[[100, 7, 5.771883981128975, 35.0], [10000.0, 0.7, 20.422990867896228, 10]];
+const near=(a,b,t=1e-9)=>Math.abs(a/b-1)<t;
+const newtest=()=>{const bad=[];FRT.forEach(([g,a,Q,u,d],i)=>{const z=fsolve({g,s:'u',...a,Qv:Q,rho:1000}),y=fsolve({g,s:'q',...a,U:u,rho:1000});if(!(near(z.U,u)&&near(z.Dh,d)&&near(y.Qv,Q)))bad.push('流量'+(i+1))});ENT.forEach(([R,P,h,t],i)=>{const z=esolve(R,P);if(!(near(z.h,h)&&near(z.th,t)))bad.push('助走区間'+(i+1))});TIT.forEach(([a,x],i)=>{const z=isolve(a);if(!(near(z.k,x[0])&&near(z.e,x[1])&&near(z.w,x[2])))bad.push('入口条件'+(i+1))});MCT.forEach(([M,p,f,g],i)=>{const z=gsolve(M);if(!((z.t=='ok'||z.t=='osc')&&near(z.p,p)&&near(z.f0,f)&&near(z.gci[0],g)))bad.push('メッシュ収束'+(i+1))});return{n:FRT.length+ENT.length+TIT.length+MCT.length,bad}};
 // クーラン数の自己検証：手で確かめられる値と、求めるものを入れ替えても元に戻るか
 const ctest=()=>{const T=[[[10],[.005],0,1,5e-4],[[-2],[.01],0,.5,.0025],[[1,2,3],[.1,.1,.1],0,1,1/60],[[10,0,0],[.01,.02,.04],340,1,1/60500]],bad=[];T.forEach(([u,dx,a,c,t],i)=>{const z=csolve({u,dx,a,c}),b=csolve({u,dx,a,dt:z.dt});let ok=Math.abs(z.dt/t-1)<1e-12&&Math.abs(b.c/c-1)<1e-12;if(u.length==1)ok=ok&&Math.abs(csolve({u,a,c,dt:t}).dx[0]/dx[0]-1)<1e-12;if(!ok)bad.push('例'+(i+1))});return{n:T.length,bad}};
 // y⁺ の自己検証：期待値は Python で計算。求めた厚さから y⁺ に戻るかも見る
@@ -868,9 +1063,9 @@ const combo=()=>{const h=6.62607015e-34,c=299792458,k=1.380649e-23,N=6.02214076e
  const L=[...Object.keys(F),...Object.keys(W),'°C'],bad=[];let n=0;for(const[t,x,u]of[['12.34(5)',12.34,.05],['300.0(15)',300,1.5]])for(const a of L)for(const b of L){n++;const r=U.conv(U.value(t),INFO[a],INFO[b]),y=a==b?x:from(to(x,a),b),d=x*1e-4,B=b=='°C'?'K':b,g=a==b?1:Math.abs((from(to(x+d,a),B)-from(to(x-d,a),B))/2/d);
   if(Math.abs(U.num(r.y)-y)>1e-9*Math.max(Math.abs(y),b=='°C'?300:0)||Math.abs(r.sc/g-1)>1e-3||Math.abs(r.u/(u*g)-1)>1e-3)bad.push(`${t} ${a} → ${b}`)}return{n,bad}};
 const kn=[...known(),...unc(),...table()];$('ts').textContent=`自己検証：${kn.length}件中${kn.filter(x=>x.ok).length}件が既知の値と一致`;
-$('ts').closest('details').addEventListener('toggle',()=>{if($('tr').dataset.done)return;$('tr').dataset.done=1;const r=round(),cb=combo(),nt=ndtest(),ht=httest(),yt=ytest(),ct=ctest(),li=a=>a.map(x=>`<div>${x.ok?'一致':'不一致'}：${P(x.s)}</div>`).join('');
- $('tr').innerHTML=`<p><b>往復換算</b>：同じ種類の全ペア ${r.n} 通りで、行って戻した値が40桁一致 ${r.n-r.bad.length} 件、不一致 ${r.bad.length} 件${r.bad.length?'：'+E(r.bad.join('、')):''}</p><p><b>組み合わせ試験</b>：等価換算、温度の目盛り、不確かさを掛け合わせた ${cb.n} 通りで、値と誤差が別の計算と一致 ${cb.n-cb.bad.length} 件、不一致 ${cb.bad.length} 件${cb.bad.length?'：'+E(cb.bad.join('、')):''}</p><p><b>無次元数</b>：全部の式の次元と逆算 ${nt.n} 通りで、一致 ${nt.n-nt.bad.length} 件、不一致 ${nt.bad.length} 件${nt.bad.length?'：'+E(nt.bad.join('、')):''}</p><p><b>熱伝達率</b>：7種類の形の ${ht.n} 通りで、期待値と一致 ${ht.n-ht.bad.length} 件、不一致 ${ht.bad.length} 件${ht.bad.length?'：'+E(ht.bad.join('、')):''}</p><p><b>y⁺</b>：${yt.n} 通りで、期待値と一致 ${yt.n-yt.bad.length} 件、不一致 ${yt.bad.length} 件${yt.bad.length?'：'+E(yt.bad.join('、')):''}</p><p><b>クーラン数</b>：${ct.n} 通りで、一致 ${ct.n-ct.bad.length} 件、不一致 ${ct.bad.length} 件${ct.bad.length?'：'+E(ct.bad.join('、')):''}</p><p><b>外部ライブラリとの照合</b>（2026年12月24日に実施）：241単位を Python の Pint 0.26.2、SciPy 1.18.1、または定義値と比べ、すべて一致しました。パーセクは Pint の定義が相対差 8×10⁻¹² だけ違うため、IAU の定義を使う SciPy を基準にしています。丸め4009件は Python の decimal と、等価換算169件は mpmath の計算と27桁まで一致しました。不確かさ1200件は uncertainties、複合単位3000件は構成単位からの計算と一致しました。</p><p><b>単位換算と不確かさ</b></p>${li(kn.slice(0,TEST.length+UNC.length))}<p style="margin-top:12px"><b>CODATA 2022 エネルギー等価換算表</b></p>${li(kn.slice(TEST.length+UNC.length))}`});
-const start=d=>{let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch{}load(s);load(d);calc();find();sync();hist();nview();hview();yview();cview();route()};
+$('ts').closest('details').addEventListener('toggle',()=>{if($('tr').dataset.done)return;$('tr').dataset.done=1;const r=round(),cb=combo(),nt=ndtest(),ht=httest(),yt=ytest(),ct=ctest(),nw=newtest(),li=a=>a.map(x=>`<div>${x.ok?'一致':'不一致'}：${P(x.s)}</div>`).join('');
+ $('tr').innerHTML=`<p><b>往復換算</b>：同じ種類の全ペア ${r.n} 通りで、行って戻した値が40桁一致 ${r.n-r.bad.length} 件、不一致 ${r.bad.length} 件${r.bad.length?'：'+E(r.bad.join('、')):''}</p><p><b>組み合わせ試験</b>：等価換算、温度の目盛り、不確かさを掛け合わせた ${cb.n} 通りで、値と誤差が別の計算と一致 ${cb.n-cb.bad.length} 件、不一致 ${cb.bad.length} 件${cb.bad.length?'：'+E(cb.bad.join('、')):''}</p><p><b>無次元数</b>：全部の式の次元と逆算 ${nt.n} 通りで、一致 ${nt.n-nt.bad.length} 件、不一致 ${nt.bad.length} 件${nt.bad.length?'：'+E(nt.bad.join('、')):''}</p><p><b>熱伝達率</b>：7種類の形の ${ht.n} 通りで、期待値と一致 ${ht.n-ht.bad.length} 件、不一致 ${ht.bad.length} 件${ht.bad.length?'：'+E(ht.bad.join('、')):''}</p><p><b>y⁺</b>：${yt.n} 通りで、期待値と一致 ${yt.n-yt.bad.length} 件、不一致 ${yt.bad.length} 件${yt.bad.length?'：'+E(yt.bad.join('、')):''}</p><p><b>クーラン数</b>：${ct.n} 通りで、一致 ${ct.n-ct.bad.length} 件、不一致 ${ct.bad.length} 件${ct.bad.length?'：'+E(ct.bad.join('、')):''}</p><p><b>流量、助走区間、入口条件、メッシュ収束</b>：${nw.n} 通りで、期待値と一致 ${nw.n-nw.bad.length} 件、不一致 ${nw.bad.length} 件${nw.bad.length?'：'+E(nw.bad.join('、')):''}</p><p><b>外部ライブラリとの照合</b>（2026年12月24日に実施）：241単位を Python の Pint 0.26.2、SciPy 1.18.1、または定義値と比べ、すべて一致しました。パーセクは Pint の定義が相対差 8×10⁻¹² だけ違うため、IAU の定義を使う SciPy を基準にしています。丸め4009件は Python の decimal と、等価換算169件は mpmath の計算と27桁まで一致しました。不確かさ1200件は uncertainties、複合単位3000件は構成単位からの計算と一致しました。</p><p><b>単位換算と不確かさ</b></p>${li(kn.slice(0,TEST.length+UNC.length))}<p style="margin-top:12px"><b>CODATA 2022 エネルギー等価換算表</b></p>${li(kn.slice(TEST.length+UNC.length))}`});
+const start=d=>{let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch{}load(s);load(d);calc();find();sync();hist();nview();hview();yview();cview();for(const x of[pfr,pen,pti,pmc])x.view();route()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>st);hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script><div id="newv" hidden style="position:fixed;inset:auto 12px 12px;z-index:9;display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--key);color:var(--keyink);padding:10px 14px;border-radius:8px"><span>新しい版があります</span><button id="newb" style="background:none;color:inherit;border-color:currentColor">更新する</button></div>
@@ -878,8 +1073,11 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>st);hot?.ready?hot.ready(start)
 // 新しい版の確認は、つながっているときだけ。使い始める前なら自動で切り替え、使っている途中ならボタンを出す
 const w=navigator.serviceWorker;if(w){const had=!!w.controller;let used=false,done=false;const go=()=>{if(!done){done=true;location.reload()}};
 for(const x of['pointerdown','keydown'])addEventListener(x,()=>used=true,true);
-w.addEventListener('controllerchange',()=>{if(had)used?document.getElementById('newv').hidden=false:go()});document.getElementById('newb').onclick=go;
-const look=()=>{if(navigator.onLine||!had)w.register('sw.js',{updateViaCache:'none'}).then(r=>had&&r.update()).catch(()=>{})};
+const show=()=>{document.getElementById('newv').hidden=false};
+w.addEventListener('controllerchange',()=>{if(had)used?show():go()});
+// 画面を開くのと裏の入れ替えが重なると、上の合図を聞き逃す。保存済みの版が自分と違うかも見る（自動の読み直しは、同じ版につき1回だけ）
+const V='eba99c0be1',old=()=>{if(had&&self.caches)caches.keys().then(k=>{const c=k.filter(x=>/^unit-calc-(?!font$)/.test(x));if(!c.length||c.includes('unit-calc-'+V))return;let one=false;try{one=sessionStorage.scUpd!=c[0];sessionStorage.scUpd=c[0]}catch{}one&&!used?go():show()}).catch(()=>{})};old();addEventListener('load',()=>setTimeout(old,300));document.getElementById('newb').onclick=go;
+const look=()=>{if(navigator.onLine||!had)w.register('sw.js',{updateViaCache:'none'}).then(r=>{if(had){r.update().catch(()=>{});for(const t of[2,4,8,15,30])setTimeout(()=>r.waiting?.postMessage('swap'),t*1e3)}}).catch(()=>{})};
 document.readyState=='complete'?look():addEventListener('load',look);addEventListener('online',look)}
 }</script>
 </body></html>
